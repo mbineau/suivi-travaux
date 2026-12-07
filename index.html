@@ -1805,7 +1805,11 @@
       return state.tasks.filter(t => {
         if (ui.selectedRoomId !== 'all' && t.roomId !== ui.selectedRoomId) return false;
         if (ui.filterPoste !== 'all' && t.posteId !== ui.filterPoste) return false;
-        if (ui.filterStatus !== 'all' && t.status !== ui.filterStatus) return false;
+        if (ui.filterStatus === 'shopping') {
+          if (t.status === 'done' || (t.materialsReady && !t.isShopping)) return false;
+        } else if (ui.filterStatus !== 'all' && t.status !== ui.filterStatus) {
+          return false;
+        }
         if (ui.filterPriority !== 'all' && t.priority !== ui.filterPriority) return false;
         if (ui.filterAssignee !== 'all' && t.assignee !== ui.filterAssignee) return false;
         if (q) {
@@ -1946,7 +1950,8 @@
       });
       html += '  </nav>';
       html += '  <div class="sidebar-footer">';
-      html += '    <button type="button" class="btn btn-primary" data-action="open-task-modal">+ Nouvelle tâche</button>';
+      html += '    <button type="button" class="btn btn-primary" data-action="open-dictate-modal">🎙️ Dicter des travaux</button>';
+      html += '    <button type="button" class="btn btn-sm" data-action="open-task-modal">+ Nouvelle tâche</button>';
       html += '    <button type="button" class="btn btn-sm" data-action="open-expense-modal">💶 + Achat / Ticket</button>';
       html += '    <button type="button" class="btn btn-sm" data-action="cycle-theme">Thème : ' + escapeHtml(themeLabel()) + '</button>';
       html += '  </div>';
@@ -1964,8 +1969,9 @@
       html += '  <div class="topbar-actions">';
       html += '    <div class="desktop-search-wrap"><input type="search" id="global-search-input" placeholder="Rechercher tâche, pièce..." value="' + escapeHtml(ui.search) + '" data-action="search-input"></div>';
       html += '    <button type="button" id="topbar-sync-pill" class="sync-pill ' + pillInfo.cls + '" data-action="sync-pill" title="État synchronisation">' + escapeHtml(pillInfo.text) + '</button>';
+      html += '    <button type="button" class="btn btn-sm btn-primary btn-touch" data-action="open-dictate-modal" title="Dicter mes travaux">🎙️<span class="desktop-only"> Dicter</span></button>';
       html += '    <button type="button" class="btn btn-sm mobile-only btn-touch" data-action="open-expense-modal" title="Ajouter un achat">💶</button>';
-      html += '    <button type="button" class="btn btn-primary btn-touch" data-action="open-task-modal">' + iconSvg('plus') + '<span class="desktop-only">Nouvelle tâche</span></button>';
+      html += '    <button type="button" class="btn btn-touch" data-action="open-task-modal">' + iconSvg('plus') + '<span class="desktop-only">Nouvelle tâche</span></button>';
       html += '  </div>';
       html += '</header>';
 
@@ -2047,14 +2053,14 @@
       html += '      <div style="font-size:13px;color:var(--ui-muted);margin-top:2px">Temps saisi aujourd’hui : <strong>' + escapeHtml(formatMinutes(todayMin)) + '</strong></div>';
       html += '    </div>';
       html += '    <div style="display:flex;gap:6px;flex-wrap:wrap">';
-      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-bulk-modal">⚡ Remplir en lot</button>';
+      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-dictate-modal">🎙️ Dicter</button>';
+      html += '      <button type="button" class="btn btn-sm" data-action="open-bulk-modal">⚡ Remplir en lot</button>';
       html += '      <button type="button" class="btn btn-sm" data-action="open-time-modal">⏱️ + Temps</button>';
       html += '      <button type="button" class="btn btn-sm" data-action="open-expense-modal">💶 + Achat</button>';
-      html += '      <button type="button" class="btn btn-sm" data-action="open-task-modal">+ Tâche</button>';
       html += '    </div>';
       html += '  </div>';
       if (!doingTasks.length) {
-        html += '  <div style="font-size:13px;color:var(--ui-muted)">Aucune tâche marquée « En cours » pour l’instant. Passez une tâche en cours depuis l’onglet Pièces !</div>';
+        html += '  <div style="font-size:13px;color:var(--ui-muted)">Aucune tâche marquée « En cours » pour l’instant. Utilisez <strong>🎙️ Dicter</strong> pour ajouter ce que vous avez fait ou devez acheter !</div>';
       } else {
         html += '  <div class="task-list">';
         doingTasks.slice(0, 4).forEach(t => {
@@ -2072,6 +2078,21 @@
           html += '  </div>';
           html += '</div>';
         });
+        html += '  </div>';
+      }
+      const shoppingTasks = state.tasks.filter(t => t.status !== 'done' && (!t.materialsReady || t.isShopping));
+      if (shoppingTasks.length) {
+        html += '  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--ui-border)">';
+        html += '    <div style="font-weight:700;font-size:13px;margin-bottom:8px">🛒 À acheter / Matériel manquant (' + shoppingTasks.length + ')</div>';
+        html += '    <div style="display:flex;flex-direction:column;gap:6px">';
+        shoppingTasks.slice(0, 6).forEach(t => {
+          const r = getRoomById(t.roomId);
+          html += '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--ui-card);border:1px solid var(--ui-border)">';
+          html += '      <div style="min-width:0;flex:1;cursor:pointer" data-action="edit-task" data-id="' + escapeHtml(t.id) + '"><div style="font-weight:600;font-size:13px">' + escapeHtml(t.title) + '</div><div style="font-size:12px;color:var(--ui-muted)">' + escapeHtml(r ? r.name : '—') + (num(t.estimatedCost, 0) > 0 ? ' · Est. ' + escapeHtml(formatEuro(t.estimatedCost)) : '') + '</div></div>';
+          html += '      <button type="button" class="btn btn-sm btn-success" data-action="mark-material-ready" data-id="' + escapeHtml(t.id) + '">✓ Acheté</button>';
+          html += '    </div>';
+        });
+        html += '    </div>';
         html += '  </div>';
       }
       html += '</section>';
@@ -2287,7 +2308,7 @@
         state.postes.forEach(p => { html += '<option value="' + escapeHtml(p.id) + '"' + (ui.filterPoste === p.id ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>'; });
         html += '  </select>';
         html += '  <select data-action="filter-change" data-key="filterStatus"><option value="all">Tous les statuts</option>';
-        [['todo', 'À faire'], ['doing', 'En cours'], ['waiting', 'En attente'], ['done', 'Fait']].forEach(([k, lbl]) => {
+        [['todo', 'À faire'], ['doing', 'En cours'], ['waiting', 'En attente'], ['done', 'Fait'], ['shopping', '🛒 À acheter / Matériel manquant']].forEach(([k, lbl]) => {
           html += '<option value="' + k + '"' + (ui.filterStatus === k ? ' selected' : '') + '>' + lbl + '</option>';
         });
         html += '  </select>';
@@ -2354,7 +2375,7 @@
       html += '        <button type="button" class="badge badge-btn ' + st.cls + '" data-action="cycle-status" data-id="' + escapeHtml(t.id) + '" title="Changer le statut en 1 tap">' + escapeHtml(st.icon + ' ' + st.label) + ' ↻</button>';
       if (t.priority === 'urgent' || t.priority === 'high') html += '<span class="badge ' + pr.cls + '">' + escapeHtml(pr.label) + '</span>';
       if (t.assignee !== 'Moi') html += '<span class="badge">👤 ' + escapeHtml(t.assigneeName || t.assignee) + '</span>';
-      if (!t.materialsReady && t.status !== 'done') html += '<span class="badge prio-high">📦 Matériel manquant</span>';
+      if (!t.materialsReady && t.status !== 'done') html += '<button type="button" class="badge badge-btn prio-high" data-action="mark-material-ready" data-id="' + escapeHtml(t.id) + '" title="Marquer comme acheté">' + (t.isShopping ? '🛒 À acheter' : '📦 Matériel manquant') + ' ✓</button>';
       html += '      </div>';
       html += '    </div>';
       html += '  </div>';
@@ -2663,6 +2684,7 @@
       else if (m.type === 'expense') content = renderExpenseModal(m);
       else if (m.type === 'pack') content = renderPackModal();
       else if (m.type === 'bulk') content = renderBulkModal(m);
+      else if (m.type === 'dictate') content = renderDictateModal(m);
       else if (m.type === 'conflict') content = renderConflictModal(m);
       else if (m.type === 'blank') content = renderBlankModal();
       else if (m.type === 'photo') content = renderPhotoLightbox(m.src, m.title);
@@ -2988,6 +3010,101 @@
       return html;
     }
 
+    const DICTATE_SAMPLES = [
+      "Dans la buanderie j'ai cassé l'ancien meuble en 2h, j'ai refait la plomberie et posé le carrelage en 5h pour 280 euros. Il faut que j'achète de la colle carrelage et un robinet d'arrêt.",
+      "Dans la chambre 2 j'ai peint les murs hier en 3h. Il faut que je prévoie le parquet et les plinthes pour 450 euros. Il faut que j'achète des prises électriques et des ampoules."
+    ];
+
+    function renderDictateModal(m) {
+      const hasSpeech = typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const activeItems = (m.items || []).filter(it => it.checked);
+      const roomOptions = state.rooms.map(r => ({ id: r.id, label: (r.icon || '🏠') + ' ' + r.name }));
+      (m.newRooms || []).forEach(nr => {
+        roomOptions.push({ id: nr.key, label: '✨ Nouvelle pièce : ' + nr.icon + ' ' + nr.name });
+      });
+
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">🎙️ Dictée intelligente</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+
+      html += '    <div class="field">';
+      html += '      <label>Pièce par défaut (si non précisée dans votre phrase)</label>';
+      html += '      <select id="dictate-default-room">';
+      state.rooms.forEach(r => {
+        html += '<option value="' + escapeHtml(r.id) + '"' + (m.defaultRoomId === r.id ? ' selected' : '') + '>' + escapeHtml((r.icon || '🏠') + ' ' + r.name) + '</option>';
+      });
+      html += '      </select>';
+      html += '    </div>';
+
+      html += '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">';
+      if (hasSpeech) {
+        html += '    <button type="button" class="btn ' + (m.listening ? 'btn-danger' : 'btn-primary') + '" data-action="toggle-speech">' + (m.listening ? '⏹ Arrêter le micro (écoute...)' : '🎙️ Démarrer le micro') + '</button>';
+      }
+      html += '      <span style="font-size:12px;color:var(--ui-muted)">Sur iPhone, touchez la zone ci-dessous et utilisez aussi le 🎙️ du clavier.</span>';
+      html += '    </div>';
+
+      html += '    <div class="field">';
+      html += '      <label>Dictez ou tapez librement ce que vous avez fait, ce qu’il faut acheter ou prévoir</label>';
+      html += '      <textarea id="dictate-textarea" style="min-height:110px" placeholder="Ex. Dans la buanderie j’ai cassé le mur en 2h, j’ai refait la plomberie et posé le carrelage. Il faut que j’achète de la colle et des joints. Il faut que je prévoie la peinture de la chambre 2.">' + escapeHtml(m.text || '') + '</textarea>';
+      html += '    </div>';
+
+      html += '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">';
+      html += '      <div class="pills-wrap">';
+      html += '        <button type="button" class="pill-btn" data-action="dictate-sample" data-idx="0">💡 Exemple Buanderie</button>';
+      html += '        <button type="button" class="pill-btn" data-action="dictate-sample" data-idx="1">💡 Exemple Étage</button>';
+      html += '      </div>';
+      html += '      <button type="button" class="btn btn-primary" data-action="parse-dictate">✨ Analyser la dictée</button>';
+      html += '    </div>';
+
+      if (m.items && m.items.length) {
+        html += '  <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+        html += '    <div style="font-weight:700;font-size:13px;margin-bottom:8px">Éléments détectés (' + activeItems.length + '/' + m.items.length + ' sélectionnés) — ajustez si besoin :</div>';
+        html += '    <div style="display:flex;flex-direction:column;gap:8px">';
+        m.items.forEach((it, idx) => {
+          html += '    <div class="bulk-poste-row' + (it.checked ? ' checked' : '') + '">';
+          html += '      <div style="display:flex;align-items:center;gap:8px">';
+          html += '        <input type="checkbox" class="dict-item-check" data-idx="' + idx + '"' + (it.checked ? ' checked' : '') + ' data-action="dictate-toggle-item" style="width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--ui-primary);flex-shrink:0">';
+          html += '        <input type="text" class="dict-item-title" data-idx="' + idx + '" value="' + escapeHtml(it.title) + '" style="flex:1;min-width:0">';
+          html += '        <button type="button" class="btn btn-sm btn-ghost" data-action="dictate-del-item" data-idx="' + idx + '">✕</button>';
+          html += '      </div>';
+          html += '      <div class="form-grid form-grid-2" style="gap:6px">';
+          html += '        <select class="dict-item-kind" data-idx="' + idx + '">';
+          [['done', '✅ Fait'], ['shopping', '🛒 À acheter'], ['todo', '📝 À faire'], ['doing', '🔨 En cours'], ['waiting', '⏳ En attente']].forEach(([k, lbl]) => {
+            html += '<option value="' + k + '"' + (it.kind === k ? ' selected' : '') + '>' + lbl + '</option>';
+          });
+          html += '        </select>';
+          html += '        <select class="dict-item-room" data-idx="' + idx + '">';
+          roomOptions.forEach(ro => {
+            html += '<option value="' + escapeHtml(ro.id) + '"' + (it.roomId === ro.id ? ' selected' : '') + '>' + escapeHtml(ro.label) + '</option>';
+          });
+          html += '        </select>';
+          html += '        <select class="dict-item-poste" data-idx="' + idx + '">';
+          state.postes.forEach(p => {
+            html += '<option value="' + escapeHtml(p.id) + '"' + (it.posteId === p.id ? ' selected' : '') + '>' + escapeHtml((p.icon || '') + ' ' + p.name) + '</option>';
+          });
+          html += '        </select>';
+          html += '        <div style="display:flex;gap:6px">';
+          html += '          <input type="number" class="dict-item-hours" data-idx="' + idx + '" min="0" step="0.5" placeholder="Heures" value="' + escapeHtml(it.hours || '') + '">';
+          html += '          <input type="number" class="dict-item-cost" data-idx="' + idx + '" min="0" step="10" placeholder="Coût €" value="' + escapeHtml(it.cost || '') + '">';
+          html += '        </div>';
+          html += '      </div>';
+          html += '    </div>';
+        });
+        html += '    </div>';
+        html += '  </div>';
+      } else if (m.parsedOnce) {
+        html += '  <div style="font-size:13px;color:var(--ui-muted);padding:8px 0">Aucun élément détecté. Essayez avec des phrases simples comme « j’ai peint le salon » ou « il faut que j’achète du placo ».</div>';
+      }
+
+      html += '  </div>';
+      html += '  <div class="modal-foot">';
+      html += '    <button type="button" class="btn" data-action="close-modal">Annuler</button>';
+      html += '    <button type="button" class="btn btn-primary" data-action="apply-dictate"' + (activeItems.length === 0 ? ' disabled' : '') + '>✅ Tout ajouter (' + activeItems.length + ')</button>';
+      html += '  </div>';
+      html += '</div>';
+      return html;
+    }
+
     function renderConflictModal(m) {
       return (
         '<div class="modal-sheet" role="dialog" aria-modal="true">' +
@@ -3255,6 +3372,257 @@
       renderModal();
     }
 
+    /* ------------------------------------------------------------
+       MOTEUR DE DICTÉE INTELLIGENTE (FRANÇAIS, 100 % HORS-LIGNE)
+       ------------------------------------------------------------ */
+    let speechRec = null;
+
+    function stopSpeechRecognition() {
+      if (speechRec) {
+        try { speechRec.onend = null; speechRec.stop(); } catch (e) {}
+        speechRec = null;
+      }
+      if (ui.modal && ui.modal.type === 'dictate') {
+        ui.modal.listening = false;
+      }
+    }
+
+    function normText(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    const ROOM_DICT = [
+      { keys: ['buanderie', 'lingerie'], name: 'Buanderie', floor: 'RDC', icon: '🧺' },
+      { keys: ['chambre 1', 'chambre une'], name: 'Chambre 1', floor: '1er étage', icon: '🛏️' },
+      { keys: ['chambre 2', 'chambre deux', 'deuxieme chambre'], name: 'Chambre 2', floor: '1er étage', icon: '🛏️' },
+      { keys: ['chambre 3', 'chambre trois', 'troisieme chambre'], name: 'Chambre 3', floor: '1er étage', icon: '🛏️' },
+      { keys: ['chambre 4', 'chambre quatre'], name: 'Chambre 4', floor: '1er étage', icon: '🛏️' },
+      { keys: ['salle de bain', 'sdb', 'salle de bains', 'salle d\'eau'], name: 'Salle de bain', floor: '1er étage', icon: '🛁' },
+      { keys: ['toilettes', 'toilette', 'wc'], name: 'WC', floor: 'RDC', icon: '🚽' },
+      { keys: ['cuisine'], name: 'Cuisine', floor: 'RDC', icon: '🍳' },
+      { keys: ['salon', 'sejour', 'piece de vie', 'salle a manger'], name: 'Salon / Séjour', floor: 'RDC', icon: '🛋️' },
+      { keys: ['palier'], name: 'Palier / Couloir', floor: '1er étage', icon: '🚪' },
+      { keys: ['couloir', 'entree', 'degagement'], name: 'Entrée / Couloir', floor: 'RDC', icon: '🚪' },
+      { keys: ['bureau'], name: 'Bureau', floor: '1er étage', icon: '🖥️' },
+      { keys: ['dressing'], name: 'Dressing', floor: '1er étage', icon: '👕' },
+      { keys: ['cellier', 'garde manger'], name: 'Cellier', floor: 'RDC', icon: '📦' },
+      { keys: ['garage', 'atelier'], name: 'Garage', floor: 'RDC', icon: '🚗' },
+      { keys: ['combles', 'grenier', 'sous pente'], name: 'Combles', floor: 'Combles', icon: '🪜' },
+      { keys: ['sous-sol', 'sous sol', 'cave'], name: 'Sous-sol', floor: 'Sous-sol', icon: '🧱' },
+      { keys: ['terrasse', 'jardin', 'exterieur', 'facade'], name: 'Extérieur', floor: 'Extérieur', icon: '🌿' },
+      { keys: ['etage'], name: 'Étage', floor: '1er étage', icon: '🏠' }
+    ];
+
+    function detectPosteId(normSeg) {
+      const customMatch = state.postes.find(p => {
+        const pn = normText(p.name);
+        return pn.length > 3 && normSeg.includes(pn);
+      });
+      if (customMatch) return customMatch.id;
+
+      const rules = [
+        { id: 'p_demo', kw: ['casse', 'cass', 'demoli', 'depose', 'abattu', 'enleve', 'arrache', 'retire', 'gravat', 'dechetterie', 'debarrasse', 'nettoyage avant'] },
+        { id: 'p_gros', kw: ['maconnerie', 'mur porteur', 'parpaing', 'brique', 'beton', 'chape', 'ragreage', 'ipn', 'ouverture', 'dalle', 'scelle'] },
+        { id: 'p_isol', kw: ['placo', 'ba13', 'cloison', 'rail', 'montant', 'laine de verre', 'laine de roche', 'isolation', 'isole', 'bande a joint', 'calicot', 'platre', 'plafond suspendu', 'faux plafond'] },
+        { id: 'p_elec', kw: ['elec', 'prise', 'interrupteur', 'gaine', 'cable', 'tableau', 'disjoncteur', 'spot', 'luminaire', 'applique', 'ampoule', 'saignee', 'boitier', 'rj45', 'internet'] },
+        { id: 'p_plomb', kw: ['plomb', 'eau', 'tuyau', 'multicouche', 'per', 'cuivre', 'evacuation', 'pvc', 'siphon', 'robinet', 'mitigeur', 'chauffe-eau', 'ballon', 'radiateur', 'chauffage', 'vmc', 'chaudiere'] },
+        { id: 'p_menu', kw: ['porte', 'fenetre', 'velux', 'baie', 'volet', 'bloc-porte', 'chambranle', 'serrure', 'poignee', 'menuiserie', 'placard'] },
+        { id: 'p_sols', kw: ['carrelage', 'carrele', 'faience', 'parquet', 'stratifie', 'lino', 'sol', 'plinthe', 'credence', 'zellige', 'spec', 'colle carrelage', 'joint', 'seuil'] },
+        { id: 'p_peint', kw: ['peint', 'peinture', 'sous-couche', 'couche', 'enduit', 'ponc', 'rebouch', 'rouleau', 'pinceau', 'papier peint', 'tapisserie', 'mur'] },
+        { id: 'p_cuisdb', kw: ['cuisine', 'caisson', 'plan de travail', 'ilot', 'evier', 'meuble', 'vasque', 'douche', 'baignoire', 'paroi', 'wc', 'cuvette', 'lavabo', 'machine a laver', 'lave-linge'] },
+        { id: 'p_fin', kw: ['finition', 'silicone', 'patere', 'miroir', 'nettoy', 'menage', 'etager', 'tringle', 'rideau'] },
+        { id: 'p_ext', kw: ['exterieur', 'terrasse', 'facade', 'pignon', 'jardin', 'cloture', 'portail', 'gouttiere', 'toit', 'tuile'] }
+      ];
+      for (let i = 0; i < rules.length; i++) {
+        const rule = rules[i];
+        if (rule.kw.some(k => normSeg.includes(k))) {
+          const p = getPosteById(rule.id);
+          if (p) return p.id;
+        }
+      }
+      return state.postes[0] ? state.postes[0].id : '';
+    }
+
+    function detectRoomInSegment(normSeg, newRoomsMap) {
+      const existingSorted = state.rooms.slice().sort((a, b) => b.name.length - a.name.length);
+      for (let i = 0; i < existingSorted.length; i++) {
+        const r = existingSorted[i];
+        const rn = normText(r.name);
+        if (rn && normSeg.includes(rn)) return r.id;
+      }
+      for (let i = 0; i < ROOM_DICT.length; i++) {
+        const entry = ROOM_DICT[i];
+        if (entry.keys.some(k => normSeg.includes(k))) {
+          const match = state.rooms.find(r => normText(r.name) === normText(entry.name));
+          if (match) return match.id;
+          const key = '__new__' + normText(entry.name).replace(/[^a-z0-9]+/g, '_');
+          if (!newRoomsMap[key]) {
+            newRoomsMap[key] = { key, name: entry.name, floor: entry.floor, icon: entry.icon };
+          }
+          return key;
+        }
+      }
+      return null;
+    }
+
+    function extractTimeHours(normSeg) {
+      let hours = 0;
+      const hm = normSeg.match(/(\d+(?:[.,]\d+)?)\s*h(?:eures?)?\s*(\d{1,2})?/);
+      if (hm) {
+        hours = parseFloat(hm[1].replace(',', '.')) || 0;
+        if (hm[2]) hours += (parseInt(hm[2], 10) || 0) / 60;
+        return Math.round(hours * 100) / 100;
+      }
+      const mm = normSeg.match(/(\d+)\s*(?:min|minutes?)/);
+      if (mm) return Math.round((parseInt(mm[1], 10) / 60) * 100) / 100;
+      if (normSeg.includes('demi-journee') || normSeg.includes('demi journee')) return 4;
+      const jm = normSeg.match(/(\d+(?:[.,]\d+)?)\s*jours?/);
+      if (jm) return Math.round((parseFloat(jm[1].replace(',', '.')) * 8) * 100) / 100;
+      return 0;
+    }
+
+    function extractCostEuro(normSeg) {
+      const cm = normSeg.match(/(\d+(?:[.,]\d+)?)\s*(?:euros?|eur|€|balles?)/);
+      return cm ? Math.round(parseFloat(cm[1].replace(',', '.')) || 0) : 0;
+    }
+
+    function parseDictationText(rawText, defaultRoomId) {
+      const newRoomsMap = {};
+      const clauses = [];
+      const introSplit = /\s+(?=(?:et\s+)?(?:j['’]ai|on a|il faut que|il faut|faut que|faut|je dois|il faudra|faudra|reste [àa]|penser [àa]|pr[ée]voir|[àa] acheter|[àa] faire|en cours|en attente|j['’]attends)\b)/i;
+      const verbSplit = /\s*(?:,|(?:\s+et\s+))\s*(?=(?:casse|cass[ée]|d[ée]moli|d[ée]pos[ée]|refait|pos[ée]|install[ée]|mont[ée]|peint|enduit|ponc[ée]|carrel[ée]|tir[ée]|c[âa]bl[ée]|raccord[ée]|isol[ée]|plaqu[ée]|viss[ée]|coll[ée]|joint[ée]|nettoy[ée]|[ée]vacu[ée]|rebouch[ée]|chang[ée]|remplac[ée]|achet[ée]|command[ée]|pr[ée]voir)\b)/i;
+
+      String(rawText || '').split(/[\n.!?;]+/).forEach(block => {
+        block.trim().split(introSplit).forEach(part => {
+          part.trim().split(verbSplit).forEach(sub => {
+            const clean = sub.trim().replace(/^[,:\s-]+|[,:\s-]+$/g, '');
+            if (clean.length >= 2) clauses.push(clean);
+          });
+        });
+      });
+
+      let currentRoomId = defaultRoomId || (state.rooms[0] ? state.rooms[0].id : '');
+      const items = [];
+
+      clauses.forEach(rawClause => {
+        const norm = normText(rawClause);
+        const foundRoomId = detectRoomInSegment(norm, newRoomsMap);
+        if (foundRoomId) currentRoomId = foundRoomId;
+
+        // Détermination du type/statut
+        let kind = 'todo';
+        if (/(?:achet|command|il manque|manque de|aller chercher|rachet|leroy|casto|brico)/.test(norm)) {
+          kind = 'shopping';
+        } else if (/(?:en attente|bloque|j'attends|attente de)/.test(norm)) {
+          kind = 'waiting';
+        } else if (/(?:en cours|en train de|commence)/.test(norm)) {
+          kind = 'doing';
+        } else if (/(?:^|\b)(?:j'ai|on a|deja fait|c'est fait|termine|fini|casse|demoli|depose|refait|pose|installe|monte|peint|enduit|ponce|carrele|tire|cable|raccorde|isole|plaque|visse|colle|jointe|nettoye|evacue|rebouche|change|remplace)\b/.test(norm)) {
+          kind = 'done';
+        }
+
+        // Si liste d'achats séparée par "et" ou "," (ex: "acheter de la colle et un robinet")
+        const subParts = kind === 'shopping'
+          ? rawClause.split(/\s*(?:,|(?:\s+et\s+))\s*/i).map(s => s.trim()).filter(Boolean)
+          : [rawClause];
+
+        subParts.forEach((seg, sIdx) => {
+          const segNorm = normText(seg);
+          const hours = extractTimeHours(segNorm);
+          const cost = extractCostEuro(segNorm);
+          const date = segNorm.includes('avant-hier') || segNorm.includes('avant hier')
+            ? dateShift(2)
+            : (segNorm.includes('hier') ? YESTERDAY() : TODAY());
+
+          // Nettoyage du titre pour qu'il reste clair et concis
+          let title = seg
+            .replace(/^(?:et\s+)?(?:il\s+faut\s+que\s+j['’]?|il\s+faut\s+que\s+|il\s+faut\s+|faut\s+que\s+j['’]?|faut\s+que\s+|faut\s+|je\s+dois\s+|il\s+faudra\s+|faudra\s+|reste\s+[àa]\s+|penser\s+[àa]\s+|pr[ée]voir\s+(?:de\s+|d['’])?|[àa]\s+pr[ée]voir\s+|j['’]ai\s+|on\s+a\s+)/i, '')
+            .replace(/^(?:acheter|achete|achet[ée]|commander|command[ée]|aller\s+chercher)\s+/i, kind === 'shopping' ? '🛒 Acheter ' : '')
+            .replace(/\b(?:dans\s+la|dans\s+le|dans\s+l['’]|pour\s+la|pour\s+le|pour\s+l['’]|sur\s+la|sur\s+le)\s+(?:buanderie|chambre\s*\d*|salle\s+de\s+bain|sdb|cuisine|salon|s[ée]jour|wc|toilettes|palier|couloir|entr[ée]e|bureau|garage|dressing|cellier|combles|sous-sol|terrasse|ext[ée]rieur|[ée]tage)\b/ig, '')
+            .replace(/\b(?:en|pendant)\s+\d+(?:[.,]\d+)?\s*(?:h(?:eures?)?(?:\s*\d{1,2})?|min(?:utes?)?|jours?)\b/ig, '')
+            .replace(/\b(?:pour|a|à)\s+\d+(?:[.,]\d+)?\s*(?:euros?|eur|€|balles?)\b/ig, '')
+            .replace(/\b(?:avant[- ]hier|hier|aujourd['’]hui)\b/ig, '')
+            .replace(/\s+/g, ' ')
+            .replace(/^[,:\s-]+|[,:\s-]+$/g, '')
+            .trim();
+
+          if (kind === 'shopping' && title && !title.startsWith('🛒')) {
+            title = '🛒 Acheter ' + title;
+          }
+
+          // Ignore un segment qui ne contenait que le nom de la pièce ("Dans la buanderie")
+          if (!title || title === '🛒 Acheter') {
+            if (foundRoomId && sIdx === 0 && subParts.length === 1) return;
+            const pFallback = getPosteById(detectPosteId(segNorm));
+            title = pFallback ? pFallback.name : 'Travaux';
+          }
+
+          title = title.charAt(0).toUpperCase() + title.slice(1);
+          const posteId = detectPosteId(segNorm);
+
+          items.push({
+            checked: true,
+            title,
+            kind,
+            roomId: currentRoomId,
+            posteId,
+            hours,
+            cost,
+            date
+          });
+        });
+      });
+
+      return { items, newRooms: Object.values(newRoomsMap) };
+    }
+
+    function syncDictateItemsFromDom() {
+      if (!ui.modal || ui.modal.type !== 'dictate') return;
+      const m = ui.modal;
+      const ta = document.getElementById('dictate-textarea');
+      if (ta) m.text = ta.value;
+      const dr = document.getElementById('dictate-default-room');
+      if (dr) m.defaultRoomId = dr.value;
+
+      (m.items || []).forEach((it, idx) => {
+        const chk = document.querySelector('.dict-item-check[data-idx="' + idx + '"]');
+        const ttl = document.querySelector('.dict-item-title[data-idx="' + idx + '"]');
+        const knd = document.querySelector('.dict-item-kind[data-idx="' + idx + '"]');
+        const rm = document.querySelector('.dict-item-room[data-idx="' + idx + '"]');
+        const pst = document.querySelector('.dict-item-poste[data-idx="' + idx + '"]');
+        const hrs = document.querySelector('.dict-item-hours[data-idx="' + idx + '"]');
+        const cst = document.querySelector('.dict-item-cost[data-idx="' + idx + '"]');
+        if (chk) it.checked = chk.checked;
+        if (ttl) it.title = ttl.value;
+        if (knd) it.kind = knd.value;
+        if (rm) it.roomId = rm.value;
+        if (pst) it.posteId = pst.value;
+        if (hrs) it.hours = num(hrs.value, 0);
+        if (cst) it.cost = num(cst.value, 0);
+      });
+    }
+
+    function openDictateModal() {
+      stopSpeechRecognition();
+      const defRoomId = ui.selectedRoomId !== 'all' && getRoomById(ui.selectedRoomId)
+        ? ui.selectedRoomId
+        : (state.rooms[0] ? state.rooms[0].id : '');
+      ui.modal = {
+        type: 'dictate',
+        defaultRoomId: defRoomId,
+        text: '',
+        listening: false,
+        parsedOnce: false,
+        items: [],
+        newRooms: []
+      };
+      renderModal();
+    }
+
     document.addEventListener('click', function (e) {
       const el = e.target.closest('[data-action]');
       if (!el) return;
@@ -3447,6 +3815,180 @@
         case 'open-bulk-modal':
           openBulkModal();
           break;
+
+        case 'open-dictate-modal':
+          openDictateModal();
+          break;
+
+        case 'mark-material-ready': {
+          const t = state.tasks.find(x => x.id === id);
+          if (!t) break;
+          t.materialsReady = true;
+          if (t.isShopping) {
+            t.status = 'done';
+            if (!t.completedDate) t.completedDate = TODAY();
+          }
+          saveState();
+          render();
+          showToast('Matériel marqué acheté ✓');
+          break;
+        }
+
+        case 'toggle-speech': {
+          syncDictateItemsFromDom();
+          if (!ui.modal || ui.modal.type !== 'dictate') break;
+          if (ui.modal.listening) {
+            stopSpeechRecognition();
+            renderModal();
+            break;
+          }
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            showToast('Utilisez le micro du clavier iPhone dans la zone de texte');
+            break;
+          }
+          try {
+            speechRec = new SR();
+            speechRec.lang = 'fr-FR';
+            speechRec.continuous = true;
+            speechRec.interimResults = false;
+            speechRec.onresult = function (ev) {
+              let added = '';
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                if (ev.results[i].isFinal) added += ev.results[i][0].transcript + '. ';
+              }
+              if (added && ui.modal && ui.modal.type === 'dictate') {
+                syncDictateItemsFromDom();
+                ui.modal.text = (ui.modal.text ? ui.modal.text.trim() + ' ' : '') + added.trim();
+                const ta = document.getElementById('dictate-textarea');
+                if (ta) ta.value = ui.modal.text;
+              }
+            };
+            speechRec.onerror = function () {
+              stopSpeechRecognition();
+              renderModal();
+              showToast('Micro arrêté — utilisez le clavier vocal iPhone si bloqué');
+            };
+            speechRec.onend = function () {
+              if (ui.modal && ui.modal.type === 'dictate' && ui.modal.listening) {
+                ui.modal.listening = false;
+                syncDictateItemsFromDom();
+                renderModal();
+              }
+            };
+            ui.modal.listening = true;
+            speechRec.start();
+            renderModal();
+          } catch (err) {
+            stopSpeechRecognition();
+            showToast('Micro indisponible ici');
+          }
+          break;
+        }
+
+        case 'dictate-sample': {
+          syncDictateItemsFromDom();
+          const sIdx = num(el.getAttribute('data-idx'), 0);
+          if (ui.modal && ui.modal.type === 'dictate') {
+            ui.modal.text = DICTATE_SAMPLES[sIdx] || DICTATE_SAMPLES[0];
+            const res = parseDictationText(ui.modal.text, ui.modal.defaultRoomId);
+            ui.modal.items = res.items;
+            ui.modal.newRooms = res.newRooms;
+            ui.modal.parsedOnce = true;
+            renderModal();
+          }
+          break;
+        }
+
+        case 'parse-dictate': {
+          syncDictateItemsFromDom();
+          if (ui.modal && ui.modal.type === 'dictate') {
+            const res = parseDictationText(ui.modal.text, ui.modal.defaultRoomId);
+            ui.modal.items = res.items;
+            ui.modal.newRooms = res.newRooms;
+            ui.modal.parsedOnce = true;
+            renderModal();
+          }
+          break;
+        }
+
+        case 'dictate-del-item': {
+          syncDictateItemsFromDom();
+          const dIdx = num(el.getAttribute('data-idx'), -1);
+          if (ui.modal && ui.modal.type === 'dictate' && dIdx >= 0) {
+            ui.modal.items.splice(dIdx, 1);
+            renderModal();
+          }
+          break;
+        }
+
+        case 'apply-dictate': {
+          stopSpeechRecognition();
+          syncDictateItemsFromDom();
+          const m = ui.modal;
+          if (!m || m.type !== 'dictate') break;
+          const chosen = (m.items || []).filter(it => it.checked && it.title && it.title.trim());
+          if (!chosen.length) break;
+
+          const createdRoomsMap = {};
+          (m.newRooms || []).forEach(nr => {
+            if (chosen.some(it => it.roomId === nr.key)) {
+              const existing = state.rooms.find(r => normText(r.name) === normText(nr.name));
+              if (existing) {
+                createdRoomsMap[nr.key] = existing.id;
+              } else {
+                const newRId = uid('r');
+                state.rooms.push({ id: newRId, name: nr.name, floor: nr.floor, area: 0, icon: nr.icon, notes: '', order: state.rooms.length + 1 });
+                createdRoomsMap[nr.key] = newRId;
+              }
+            }
+          });
+
+          chosen.forEach(it => {
+            const finalRoomId = createdRoomsMap[it.roomId] || it.roomId || (state.rooms[0] ? state.rooms[0].id : '');
+            const isShop = it.kind === 'shopping';
+            const status = isShop ? 'todo' : it.kind;
+            const dt = it.date || TODAY();
+            const hrs = num(it.hours, 0);
+            const cost = num(it.cost, 0);
+            const logs = (status === 'done' && hrs > 0)
+              ? [{ id: uid('log'), date: dt, minutes: Math.round(hrs * 60), who: 'Moi', note: 'Ajouté par dictée' }]
+              : [];
+
+            state.tasks.unshift({
+              id: uid('t'),
+              roomId: finalRoomId,
+              posteId: it.posteId || (state.postes[0] ? state.postes[0].id : ''),
+              title: it.title.trim(),
+              description: '',
+              status,
+              priority: isShop ? 'high' : 'normal',
+              assignee: 'Moi',
+              assigneeName: '',
+              materialsReady: !isShop,
+              isShopping: isShop,
+              estimatedHours: hrs,
+              estimatedCost: isShop ? cost : 0,
+              actualCost: status === 'done' ? cost : 0,
+              dueDate: '',
+              startedDate: (status === 'doing' || status === 'done') ? dt : '',
+              completedDate: status === 'done' ? dt : '',
+              createdAt: new Date().toISOString(),
+              subtasks: [],
+              timeLogs: logs,
+              expenses: [],
+              photos: []
+            });
+          });
+
+          const firstRoom = createdRoomsMap[chosen[0].roomId] || chosen[0].roomId;
+          if (firstRoom) ui.selectedRoomId = firstRoom;
+          ui.modal = null;
+          saveState();
+          render();
+          showToast(chosen.length + ' élément(s) ajouté(s) depuis la dictée ✅');
+          break;
+        }
 
         case 'set-chip-mode':
           ui.chipMode = el.getAttribute('data-mode') === 'todo' ? 'todo' : 'done';
@@ -3721,12 +4263,13 @@
           break;
 
         case 'close-modal':
+          stopSpeechRecognition();
           ui.modal = null;
           renderModal();
           break;
 
         case 'close-modal-backdrop':
-          if (e.target.classList.contains('modal-backdrop')) { ui.modal = null; renderModal(); }
+          if (e.target.classList.contains('modal-backdrop')) { stopSpeechRecognition(); ui.modal = null; renderModal(); }
           break;
 
         case 'delete-task':
@@ -3952,6 +4495,9 @@
           saveState();
           render();
         }
+      } else if (action === 'dictate-toggle-item') {
+        syncDictateItemsFromDom();
+        renderModal();
       } else if (action === 'bulk-toggle-poste') {
         syncBulkInputsToModal();
         if (ui.modal && ui.modal.type === 'bulk') {
