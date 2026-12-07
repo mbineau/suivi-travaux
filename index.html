@@ -542,6 +542,83 @@
       gap: 6px;
     }
 
+    .poste-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .poste-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-card);
+      color: var(--ui-fg);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .poste-chip.is-done {
+      background: var(--st-success-soft);
+      border-color: var(--ui-success);
+      color: var(--ui-success);
+    }
+
+    .poste-chip.is-doing {
+      background: var(--st-info-soft);
+      border-color: var(--ui-info);
+      color: var(--ui-info);
+    }
+
+    .poste-chip.is-todo, .poste-chip.is-waiting {
+      background: var(--ui-alt);
+      border-color: var(--ui-primary);
+    }
+
+    .bulk-poste-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-alt);
+    }
+
+    .bulk-poste-row.checked {
+      background: var(--ui-card);
+      border-color: var(--ui-primary);
+    }
+
+    .bulk-poste-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .bulk-poste-top input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      margin: 0;
+      accent-color: var(--ui-primary);
+      flex-shrink: 0;
+    }
+
+    .bulk-poste-nums {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-left: 32px;
+    }
+
     .content-wrap {
       padding: 14px;
       display: flex;
@@ -1295,6 +1372,7 @@
       lastRoomId: '',
       lastPosteId: '',
       roomViewMode: 'list',
+      chipMode: 'done',
       filtersOpen: false,
       search: '',
       filterPoste: 'all',
@@ -1969,7 +2047,8 @@
       html += '      <div style="font-size:13px;color:var(--ui-muted);margin-top:2px">Temps saisi aujourd’hui : <strong>' + escapeHtml(formatMinutes(todayMin)) + '</strong></div>';
       html += '    </div>';
       html += '    <div style="display:flex;gap:6px;flex-wrap:wrap">';
-      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-time-modal">⏱️ + Temps</button>';
+      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-bulk-modal">⚡ Remplir en lot</button>';
+      html += '      <button type="button" class="btn btn-sm" data-action="open-time-modal">⏱️ + Temps</button>';
       html += '      <button type="button" class="btn btn-sm" data-action="open-expense-modal">💶 + Achat</button>';
       html += '      <button type="button" class="btn btn-sm" data-action="open-task-modal">+ Tâche</button>';
       html += '    </div>';
@@ -2116,9 +2195,13 @@
       html += '    <div style="display:flex;gap:6px;flex-wrap:wrap">';
       if (currentRoom) {
         html += '      <button type="button" class="btn btn-sm" data-action="open-room-modal" data-id="' + escapeHtml(currentRoom.id) + '">✏️ Pièce</button>';
+        if (roomStats.total > 0 && roomStats.done < roomStats.total) {
+          html += '    <button type="button" class="btn btn-sm btn-success" data-action="mark-room-done" data-id="' + escapeHtml(currentRoom.id) + '">✅ Tout Fait</button>';
+        }
       }
-      html += '      <button type="button" class="btn btn-sm" data-action="open-pack-modal">⚡ Pack type</button>';
-      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-task-modal">+ Tâche</button>';
+      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-bulk-modal">⚡ Remplir en lot</button>';
+      html += '      <button type="button" class="btn btn-sm" data-action="open-pack-modal">📦 Pack</button>';
+      html += '      <button type="button" class="btn btn-sm" data-action="open-task-modal">+ Tâche</button>';
       html += '    </div>';
       html += '  </div>';
       html += '  <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">';
@@ -2127,11 +2210,46 @@
       html += '  </div>';
       html += '</section>';
 
+      if (currentRoom) {
+        html += '<section class="card no-print">';
+        html += '  <details open>';
+        html += '    <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;font-size:14px">';
+        html += '      <span>⚡ Postes de cette pièce (1 tap, sans titre)</span>';
+        html += '      <span style="font-size:12px;color:var(--ui-muted);font-weight:500">Touchez un poste pour le valider</span>';
+        html += '    </summary>';
+        html += '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0">';
+        html += '      <span style="font-size:12px;color:var(--ui-muted)">Un tap sur un poste vide l’ajoute en :</span>';
+        html += '      <div class="pills-wrap">';
+        html += '        <button type="button" class="pill-btn' + (ui.chipMode === 'done' ? ' active' : '') + '" data-action="set-chip-mode" data-mode="done">✅ Déjà fait</button>';
+        html += '        <button type="button" class="pill-btn' + (ui.chipMode === 'todo' ? ' active' : '') + '" data-action="set-chip-mode" data-mode="todo">📝 À faire</button>';
+        html += '      </div>';
+        html += '    </div>';
+        html += '    <div class="poste-chip-grid">';
+        state.postes.forEach(p => {
+          const matching = roomScopeTasks.filter(t => t.posteId === p.id);
+          let cls = '';
+          let statusTag = '+';
+          if (matching.length > 0) {
+            if (matching.every(t => t.status === 'done')) { cls = 'is-done'; statusTag = '✅'; }
+            else if (matching.some(t => t.status === 'doing')) { cls = 'is-doing'; statusTag = '🔨'; }
+            else { cls = 'is-todo'; statusTag = '📝'; }
+          }
+          html += '<button type="button" class="poste-chip ' + cls + '" data-action="quick-toggle-room-poste" data-room-id="' + escapeHtml(currentRoom.id) + '" data-poste-id="' + escapeHtml(p.id) + '">';
+          html += '  <span class="badge-dot" style="background:' + escapeHtml(p.color) + '"></span>';
+          html += '  <span>' + escapeHtml(p.icon || '') + ' ' + escapeHtml(p.name) + '</span>';
+          html += '  <span style="font-size:12px">' + statusTag + '</span>';
+          html += '</button>';
+        });
+        html += '    </div>';
+        html += '  </details>';
+        html += '</section>';
+      }
+
       // Ajout rapide inline (avec mémoire du dernier poste)
       const defaultQuickPoste = ui.lastPosteId && getPosteById(ui.lastPosteId) ? ui.lastPosteId : (state.postes[0] ? state.postes[0].id : '');
       html += '<section class="card no-print">';
       html += '  <form class="quick-add" data-action="quick-add-form">';
-      html += '    <input type="text" class="qa-title" name="title" placeholder="Ajout rapide (ou dictée vocale iPhone)..." required>';
+      html += '    <input type="text" class="qa-title" name="title" placeholder="Titre (optionnel — nom du poste par défaut)">';
       if (!currentRoom) {
         const defR = ui.lastRoomId && getRoomById(ui.lastRoomId) ? ui.lastRoomId : (sortedRooms[0] ? sortedRooms[0].id : '');
         html += '  <select class="qa-room" name="roomId" aria-label="Pièce">';
@@ -2184,8 +2302,9 @@
         html += '<div class="card" style="text-align:center;padding:28px 16px;color:var(--ui-muted)">';
         html += '  <div style="font-size:15px;font-weight:600;margin-bottom:8px">Aucune tâche à afficher ici</div>';
         html += '  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">';
-        html += '    <button type="button" class="btn btn-primary" data-action="open-task-modal">+ Créer une tâche</button>';
-        html += '    <button type="button" class="btn" data-action="open-pack-modal">⚡ Pack de tâches type</button>';
+        html += '    <button type="button" class="btn btn-primary" data-action="open-bulk-modal">⚡ Remplir en lot (0 frappe)</button>';
+        html += '    <button type="button" class="btn" data-action="open-task-modal">+ Créer une tâche</button>';
+        html += '    <button type="button" class="btn" data-action="open-pack-modal">📦 Pack type</button>';
         html += '  </div>';
         html += '</div>';
         return html;
@@ -2543,6 +2662,7 @@
       else if (m.type === 'stop-timer') content = renderStopTimerModal(m);
       else if (m.type === 'expense') content = renderExpenseModal(m);
       else if (m.type === 'pack') content = renderPackModal();
+      else if (m.type === 'bulk') content = renderBulkModal(m);
       else if (m.type === 'conflict') content = renderConflictModal(m);
       else if (m.type === 'blank') content = renderBlankModal();
       else if (m.type === 'photo') content = renderPhotoLightbox(m.src, m.title);
@@ -2555,7 +2675,7 @@
       html += '  <div class="modal-head"><h2 class="modal-title">' + (isEdit ? 'Modifier la tâche' : 'Nouvelle tâche (Express)') + '</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
       html += '  <div class="modal-body">';
       html += '    <form id="task-modal-form" class="form-grid form-grid-2" data-action="save-task-form">';
-      html += '      <div class="field" style="grid-column:1/-1"><label>Titre de la tâche *</label><input type="text" name="title" value="' + escapeHtml(draft.title) + '" required placeholder="Ex. Poser le carrelage du sol"></div>';
+      html += '      <div class="field" style="grid-column:1/-1"><label>Titre (optionnel — nom du poste par défaut)</label><input type="text" name="title" value="' + escapeHtml(draft.title) + '" placeholder="Laissez vide pour utiliser le nom du poste"></div>';
       html += '      <div class="field"><label>Pièce</label><select name="roomId">';
       state.rooms.forEach(r => { html += '<option value="' + escapeHtml(r.id) + '"' + (draft.roomId === r.id ? ' selected' : '') + '>' + escapeHtml(r.icon || '') + ' ' + escapeHtml(r.name) + '</option>'; });
       html += '      </select></div>';
@@ -2769,6 +2889,101 @@
       }
       html += '  </div>';
       html += '  <div class="modal-foot"><button type="button" class="btn" data-action="close-modal">Fermer</button></div>';
+      html += '</div>';
+      return html;
+    }
+
+    const QUICK_ROOM_PRESETS = [
+      { name: 'Buanderie', floor: 'RDC', icon: '🧺' },
+      { name: 'Chambre 2', floor: '1er étage', icon: '🛏️' },
+      { name: 'Chambre 3', floor: '1er étage', icon: '🛏️' },
+      { name: 'Palier / Couloir', floor: '1er étage', icon: '🚪' },
+      { name: 'SDB étage', floor: '1er étage', icon: '🛁' },
+      { name: 'WC', floor: 'RDC', icon: '🚽' },
+      { name: 'Bureau', floor: '1er étage', icon: '🖥️' },
+      { name: 'Garage', floor: 'RDC', icon: '🚗' }
+    ];
+
+    function renderBulkModal(m) {
+      const selectedCount = m.roomIds.length * m.posteIds.length;
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">⚡ Remplissage rapide (0 frappe)</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+
+      // 1. Pièces concernées
+      html += '    <div>';
+      html += '      <div style="font-weight:700;font-size:13px;margin-bottom:6px">1. Pièces concernées (multi-sélection)</div>';
+      html += '      <div class="pills-wrap" style="margin-bottom:8px">';
+      state.rooms.forEach(r => {
+        const active = m.roomIds.includes(r.id);
+        html += '<button type="button" class="pill-btn' + (active ? ' active' : '') + '" data-action="bulk-toggle-room" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.icon || '🏠') + ' ' + escapeHtml(r.name) + '</button>';
+      });
+      html += '      </div>';
+
+      const missingPresets = QUICK_ROOM_PRESETS.filter(qr => !state.rooms.some(r => r.name.toLowerCase() === qr.name.toLowerCase()));
+      if (missingPresets.length) {
+        html += '    <div style="font-size:12px;color:var(--ui-muted);margin-bottom:4px">Ajouter une pièce en 1 tap :</div>';
+        html += '    <div class="pills-wrap" style="margin-bottom:8px">';
+        missingPresets.forEach((qr, idx) => {
+          html += '<button type="button" class="pill-btn" data-action="bulk-quick-room" data-idx="' + idx + '" data-name="' + escapeHtml(qr.name) + '" data-floor="' + escapeHtml(qr.floor) + '" data-icon="' + escapeHtml(qr.icon) + '">+ ' + escapeHtml(qr.icon) + ' ' + escapeHtml(qr.name) + '</button>';
+        });
+        html += '    </div>';
+      }
+
+      html += '      <div style="display:flex;gap:6px;flex-wrap:wrap">';
+      html += '        <input type="text" id="bulk-custom-room-name" placeholder="Autre pièce (ex. Dressing)..." style="flex:2;min-width:140px">';
+      html += '        <select id="bulk-custom-room-floor" style="flex:1;min-width:110px"><option value="1er étage">1er étage</option><option value="RDC">RDC</option><option value="2e étage">2e étage</option><option value="Combles">Combles</option><option value="Sous-sol">Sous-sol</option><option value="Extérieur">Extérieur</option></select>';
+      html += '        <button type="button" class="btn btn-sm" data-action="bulk-add-custom-room">+ Créer</button>';
+      html += '      </div>';
+      html += '    </div>';
+
+      // 2. Statut & Date
+      html += '    <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+      html += '      <div style="font-weight:700;font-size:13px;margin-bottom:6px">2. État des travaux</div>';
+      html += '      <div class="pills-wrap" style="margin-bottom:8px">';
+      html += '        <button type="button" class="pill-btn' + (m.status === 'done' ? ' active' : '') + '" data-action="bulk-set-status" data-status="done">✅ Déjà fait (rattrapage)</button>';
+      html += '        <button type="button" class="pill-btn' + (m.status === 'todo' ? ' active' : '') + '" data-action="bulk-set-status" data-status="todo">📝 À faire (prévision)</button>';
+      html += '      </div>';
+      if (m.status === 'done') {
+        html += '    <div class="field"><label>Date de réalisation (optionnel)</label><input type="date" id="bulk-date-input" value="' + escapeHtml(m.date || TODAY()) + '"></div>';
+      }
+      html += '    </div>';
+
+      // 3. Postes
+      html += '    <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+      html += '      <div style="font-weight:700;font-size:13px;margin-bottom:6px">3. Postes réalisés / prévus (aucun titre à saisir)</div>';
+      html += '      <div class="pills-wrap" style="margin-bottom:10px">';
+      html += '        <button type="button" class="pill-btn" data-action="bulk-preset-postes" data-preset="all">🏠 Rénov. de 0 (tout)</button>';
+      html += '        <button type="button" class="pill-btn" data-action="bulk-preset-postes" data-preset="dry">🛏️ Pièce sèche</button>';
+      html += '        <button type="button" class="pill-btn" data-action="bulk-preset-postes" data-preset="wet">🧺 Pièce d’eau / Buanderie</button>';
+      html += '        <button type="button" class="pill-btn" data-action="bulk-preset-postes" data-preset="none">🧹 Vider</button>';
+      html += '      </div>';
+      html += '      <div style="display:flex;flex-direction:column;gap:6px">';
+      state.postes.forEach(p => {
+        const isChecked = m.posteIds.includes(p.id);
+        const meta = (m.posteMeta && m.posteMeta[p.id]) || { hours: '', cost: '' };
+        html += '      <div class="bulk-poste-row' + (isChecked ? ' checked' : '') + '">';
+        html += '        <label class="bulk-poste-top">';
+        html += '          <input type="checkbox"' + (isChecked ? ' checked' : '') + ' data-action="bulk-toggle-poste" data-id="' + escapeHtml(p.id) + '">';
+        html += '          <span class="badge-dot" style="background:' + escapeHtml(p.color) + '"></span>';
+        html += '          <span style="font-weight:600;font-size:14px">' + escapeHtml(p.icon || '') + ' ' + escapeHtml(p.name) + '</span>';
+        html += '        </label>';
+        if (isChecked) {
+          html += '      <div class="bulk-poste-nums">';
+          html += '        <input type="number" class="bulk-meta-hours" data-poste-id="' + escapeHtml(p.id) + '" min="0" step="0.5" placeholder="Heures (opt.)" value="' + escapeHtml(meta.hours) + '">';
+          html += '        <input type="number" class="bulk-meta-cost" data-poste-id="' + escapeHtml(p.id) + '" min="0" step="10" placeholder="Coût € (opt.)" value="' + escapeHtml(meta.cost) + '">';
+          html += '      </div>';
+        }
+        html += '      </div>';
+      });
+      html += '      </div>';
+      html += '    </div>';
+
+      html += '  </div>';
+      html += '  <div class="modal-foot">';
+      html += '    <button type="button" class="btn" data-action="close-modal">Annuler</button>';
+      html += '    <button type="button" class="btn btn-primary" data-action="apply-bulk"' + (selectedCount === 0 ? ' disabled' : '') + '>Valider (' + m.posteIds.length + ' postes × ' + m.roomIds.length + ' pièces)</button>';
+      html += '  </div>';
       html += '</div>';
       return html;
     }
@@ -3008,6 +3223,38 @@
       d.description = form.description.value;
     }
 
+    function syncBulkInputsToModal() {
+      if (!ui.modal || ui.modal.type !== 'bulk') return;
+      const dtEl = document.getElementById('bulk-date-input');
+      if (dtEl) ui.modal.date = dtEl.value || TODAY();
+      ui.modal.posteMeta = ui.modal.posteMeta || {};
+      document.querySelectorAll('.bulk-meta-hours').forEach(inp => {
+        const pid = inp.getAttribute('data-poste-id');
+        ui.modal.posteMeta[pid] = ui.modal.posteMeta[pid] || { hours: '', cost: '' };
+        ui.modal.posteMeta[pid].hours = inp.value;
+      });
+      document.querySelectorAll('.bulk-meta-cost').forEach(inp => {
+        const pid = inp.getAttribute('data-poste-id');
+        ui.modal.posteMeta[pid] = ui.modal.posteMeta[pid] || { hours: '', cost: '' };
+        ui.modal.posteMeta[pid].cost = inp.value;
+      });
+    }
+
+    function openBulkModal() {
+      const defRoomIds = ui.selectedRoomId !== 'all' && getRoomById(ui.selectedRoomId)
+        ? [ui.selectedRoomId]
+        : (state.rooms[0] ? [state.rooms[0].id] : []);
+      ui.modal = {
+        type: 'bulk',
+        roomIds: defRoomIds,
+        posteIds: [],
+        posteMeta: {},
+        status: 'done',
+        date: TODAY()
+      };
+      renderModal();
+    }
+
     document.addEventListener('click', function (e) {
       const el = e.target.closest('[data-action]');
       if (!el) return;
@@ -3196,6 +3443,228 @@
           ui.modal = { type: 'pack' };
           renderModal();
           break;
+
+        case 'open-bulk-modal':
+          openBulkModal();
+          break;
+
+        case 'set-chip-mode':
+          ui.chipMode = el.getAttribute('data-mode') === 'todo' ? 'todo' : 'done';
+          render();
+          break;
+
+        case 'quick-toggle-room-poste': {
+          const roomId = el.getAttribute('data-room-id');
+          const posteId = el.getAttribute('data-poste-id');
+          const poste = getPosteById(posteId);
+          if (!roomId || !poste) break;
+          const matching = state.tasks.filter(t => t.roomId === roomId && t.posteId === posteId);
+          if (!matching.length) {
+            const stMode = ui.chipMode === 'todo' ? 'todo' : 'done';
+            state.tasks.unshift({
+              id: uid('t'),
+              roomId,
+              posteId,
+              title: poste.name,
+              description: '',
+              status: stMode,
+              priority: 'normal',
+              assignee: 'Moi',
+              assigneeName: '',
+              materialsReady: true,
+              estimatedHours: 0,
+              estimatedCost: 0,
+              actualCost: 0,
+              dueDate: '',
+              startedDate: stMode === 'done' ? TODAY() : '',
+              completedDate: stMode === 'done' ? TODAY() : '',
+              createdAt: new Date().toISOString(),
+              subtasks: [],
+              timeLogs: [],
+              expenses: [],
+              photos: []
+            });
+            saveState();
+            render();
+            showToast(poste.name + (stMode === 'done' ? ' : marqué Fait ✅' : ' : ajouté 📝'));
+          } else if (matching.some(t => t.status !== 'done')) {
+            matching.forEach(t => {
+              if (t.status !== 'done') {
+                t.status = 'done';
+                if (!t.completedDate) t.completedDate = TODAY();
+              }
+            });
+            saveState();
+            render();
+            showToast(poste.name + ' : marqué Fait ✅');
+          } else {
+            openTaskModalFor(matching[0]);
+          }
+          break;
+        }
+
+        case 'mark-room-done': {
+          const r = getRoomById(id);
+          if (!r) break;
+          const pending = state.tasks.filter(t => t.roomId === id && t.status !== 'done');
+          if (!pending.length) break;
+          if (confirm('Marquer les ' + pending.length + ' tâche(s) restantes de "' + r.name + '" comme Faites ?')) {
+            const td = TODAY();
+            pending.forEach(t => {
+              t.status = 'done';
+              if (!t.completedDate) t.completedDate = td;
+            });
+            saveState();
+            render();
+            showToast(r.name + ' : tout est marqué Fait ✅');
+          }
+          break;
+        }
+
+        case 'bulk-toggle-room': {
+          syncBulkInputsToModal();
+          if (!ui.modal || ui.modal.type !== 'bulk') break;
+          const idx = ui.modal.roomIds.indexOf(id);
+          if (idx >= 0) ui.modal.roomIds.splice(idx, 1);
+          else ui.modal.roomIds.push(id);
+          renderModal();
+          break;
+        }
+
+        case 'bulk-quick-room': {
+          syncBulkInputsToModal();
+          const name = el.getAttribute('data-name');
+          const floor = el.getAttribute('data-floor') || '1er étage';
+          const icon = el.getAttribute('data-icon') || '🏠';
+          if (!name) break;
+          const newId = uid('r');
+          state.rooms.push({ id: newId, name, floor, area: 0, icon, notes: '', order: state.rooms.length + 1 });
+          if (ui.modal && ui.modal.type === 'bulk') {
+            ui.modal.roomIds.push(newId);
+          }
+          saveState();
+          render();
+          showToast('Pièce ajoutée : ' + name);
+          break;
+        }
+
+        case 'bulk-add-custom-room': {
+          syncBulkInputsToModal();
+          const nameInp = document.getElementById('bulk-custom-room-name');
+          const floorSel = document.getElementById('bulk-custom-room-floor');
+          const name = nameInp ? nameInp.value.trim() : '';
+          if (!name) { showToast('Indiquez le nom de la pièce'); break; }
+          const floor = floorSel ? floorSel.value : '1er étage';
+          const newId = uid('r');
+          state.rooms.push({ id: newId, name, floor, area: 0, icon: '🏠', notes: '', order: state.rooms.length + 1 });
+          if (ui.modal && ui.modal.type === 'bulk') {
+            ui.modal.roomIds.push(newId);
+          }
+          saveState();
+          render();
+          showToast('Pièce créée : ' + name);
+          break;
+        }
+
+        case 'bulk-set-status': {
+          syncBulkInputsToModal();
+          if (ui.modal && ui.modal.type === 'bulk') {
+            ui.modal.status = el.getAttribute('data-status') === 'todo' ? 'todo' : 'done';
+            renderModal();
+          }
+          break;
+        }
+
+        case 'bulk-preset-postes': {
+          syncBulkInputsToModal();
+          if (!ui.modal || ui.modal.type !== 'bulk') break;
+          const preset = el.getAttribute('data-preset');
+          const dryIds = ['p_demo', 'p_isol', 'p_elec', 'p_menu', 'p_sols', 'p_peint', 'p_fin'];
+          const wetIds = ['p_demo', 'p_isol', 'p_elec', 'p_plomb', 'p_menu', 'p_sols', 'p_peint', 'p_cuisdb', 'p_fin'];
+          if (preset === 'none') {
+            ui.modal.posteIds = [];
+          } else if (preset === 'all') {
+            ui.modal.posteIds = state.postes.filter(p => p.id !== 'p_ext').map(p => p.id);
+          } else if (preset === 'dry') {
+            ui.modal.posteIds = state.postes.filter(p => dryIds.includes(p.id)).map(p => p.id);
+          } else if (preset === 'wet') {
+            ui.modal.posteIds = state.postes.filter(p => wetIds.includes(p.id)).map(p => p.id);
+          }
+          renderModal();
+          break;
+        }
+
+        case 'apply-bulk': {
+          syncBulkInputsToModal();
+          const m = ui.modal;
+          if (!m || m.type !== 'bulk' || !m.roomIds.length || !m.posteIds.length) {
+            showToast('Sélectionnez au moins 1 pièce et 1 poste');
+            break;
+          }
+          const dt = m.date || TODAY();
+          let createdCount = 0;
+          let updatedCount = 0;
+          m.roomIds.forEach(roomId => {
+            m.posteIds.forEach(posteId => {
+              const poste = getPosteById(posteId);
+              if (!poste) return;
+              const meta = (m.posteMeta && m.posteMeta[posteId]) || {};
+              const hrs = num(meta.hours, 0);
+              const cost = num(meta.cost, 0);
+              const existing = state.tasks.find(t => t.roomId === roomId && t.posteId === posteId);
+              if (existing) {
+                if (m.status === 'done') {
+                  existing.status = 'done';
+                  if (!existing.completedDate) existing.completedDate = dt;
+                }
+                if (cost > 0) existing.actualCost = num(existing.actualCost, 0) + cost;
+                if (hrs > 0) {
+                  if (m.status === 'done') {
+                    existing.timeLogs.push({ id: uid('log'), date: dt, minutes: Math.round(hrs * 60), who: 'Moi', note: 'Rattrapage travaux' });
+                  } else if (num(existing.estimatedHours, 0) === 0) {
+                    existing.estimatedHours = hrs;
+                  }
+                }
+                updatedCount++;
+              } else {
+                const logs = (m.status === 'done' && hrs > 0)
+                  ? [{ id: uid('log'), date: dt, minutes: Math.round(hrs * 60), who: 'Moi', note: 'Rattrapage travaux' }]
+                  : [];
+                state.tasks.push({
+                  id: uid('t'),
+                  roomId,
+                  posteId,
+                  title: poste.name,
+                  description: '',
+                  status: m.status,
+                  priority: 'normal',
+                  assignee: 'Moi',
+                  assigneeName: '',
+                  materialsReady: true,
+                  estimatedHours: hrs,
+                  estimatedCost: 0,
+                  actualCost: cost,
+                  dueDate: '',
+                  startedDate: m.status === 'done' ? dt : '',
+                  completedDate: m.status === 'done' ? dt : '',
+                  createdAt: new Date().toISOString(),
+                  subtasks: [],
+                  timeLogs: logs,
+                  expenses: [],
+                  photos: []
+                });
+                createdCount++;
+              }
+            });
+          });
+          ui.selectedRoomId = m.roomIds[0];
+          ui.tab = 'rooms';
+          ui.modal = null;
+          saveState();
+          render();
+          showToast(createdCount + ' poste(s) ajouté(s)' + (updatedCount ? ', ' + updatedCount + ' mis à jour' : ''));
+          break;
+        }
 
         case 'apply-pack': {
           const pk = TASK_PACKS.find(x => x.id === id);
@@ -3483,6 +3952,14 @@
           saveState();
           render();
         }
+      } else if (action === 'bulk-toggle-poste') {
+        syncBulkInputsToModal();
+        if (ui.modal && ui.modal.type === 'bulk') {
+          const idx = ui.modal.posteIds.indexOf(id);
+          if (el.checked && idx < 0) ui.modal.posteIds.push(id);
+          else if (!el.checked && idx >= 0) ui.modal.posteIds.splice(idx, 1);
+          renderModal();
+        }
       } else if (action === 'draft-toggle-sub') {
         syncTaskFormToDraft();
         if (ui.modal && ui.modal.type === 'task') {
@@ -3554,10 +4031,10 @@
       const action = form.getAttribute('data-action');
 
       if (action === 'quick-add-form') {
-        const title = form.title.value.trim();
-        if (!title) return;
         const roomId = form.roomId.value || (state.rooms[0] ? state.rooms[0].id : '');
         const posteId = form.posteId.value || (state.postes[0] ? state.postes[0].id : '');
+        const poste = getPosteById(posteId);
+        const title = form.title.value.trim() || (poste ? poste.name : 'Travaux');
         ui.lastRoomId = roomId;
         ui.lastPosteId = posteId;
         state.tasks.unshift({
@@ -3568,11 +4045,14 @@
         });
         saveState();
         render();
-        showToast('Tâche ajoutée');
+        showToast('Tâche ajoutée : ' + title);
       } else if (action === 'save-task-form') {
         syncTaskFormToDraft();
         const d = ui.modal.task;
-        if (!d.title.trim()) return;
+        if (!d.title.trim()) {
+          const p = getPosteById(d.posteId);
+          d.title = p ? p.name : 'Travaux';
+        }
         ui.lastRoomId = d.roomId;
         ui.lastPosteId = d.posteId;
         if (d.status === 'done' && !d.completedDate) d.completedDate = TODAY();
