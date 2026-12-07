@@ -1,4 +1,4 @@
-const CACHE_NAME = 'st-cache-v4';
+const CACHE_NAME = 'st-cache-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -31,8 +31,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Exclusion totale de l'API GitHub (jamais mise en cache)
-  if (url.hostname === 'api.github.com' || url.hostname.endsWith('githubusercontent.com')) {
+  // Exclusion totale des APIs externes (GitHub & Gemini AI, jamais mises en cache)
+  if (url.hostname === 'api.github.com' || url.hostname.endsWith('githubusercontent.com') || url.hostname === 'generativelanguage.googleapis.com') {
     return;
   }
 

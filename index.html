@@ -486,6 +486,43 @@
     .timer-clock { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
     .timer-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
+    /* Bouton micro flottant pouce sur mobile */
+    .fab-mic {
+      position: fixed;
+      right: 14px;
+      bottom: calc(68px + env(safe-area-inset-bottom));
+      z-index: 39;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--st-shadow-lg);
+    }
+
+    .fab-mic.with-timer {
+      bottom: calc(134px + env(safe-area-inset-bottom));
+    }
+
+    .fab-mic:active {
+      transform: scale(0.95);
+    }
+
+    .floor-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ui-muted);
+      margin: 10px 0 6px;
+    }
+
     /* ============================================================
        BUTTONS, CARDS, BADGES, PROGRESS
        ============================================================ */
@@ -924,6 +961,7 @@
 
     const STORAGE_KEY = 'suivi_travaux_v1';
     const SYNC_KEY = 'suivi_travaux_sync_v1';
+    const AI_KEY = 'suivi_travaux_ai_v1';
     const GIST_API = 'https://api.github.com/gists';
     const GIST_FILENAME = 'suivi-travaux-data.json';
     const APP_PUBLIC_URL = 'https://mbineau.github.io/suivi-travaux/';
@@ -1361,6 +1399,7 @@
        ------------------------------------------------------------ */
     let state = loadState();
     let syncCfg = loadSyncCfg();
+    let aiCfg = loadAiCfg();
     let pendingRemoteState = null;
     let pushDebounceTimer = null;
     let syncInFlight = false;
@@ -1430,6 +1469,23 @@
     function saveSyncCfg() {
       try {
         localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+      } catch (e) {}
+    }
+
+    function loadAiCfg() {
+      const def = { apiKey: '', model: 'gemini-2.5-flash' };
+      try {
+        const raw = localStorage.getItem(AI_KEY);
+        if (!raw) return def;
+        return Object.assign(def, JSON.parse(raw) || {});
+      } catch (e) {
+        return def;
+      }
+    }
+
+    function saveAiCfg() {
+      try {
+        localStorage.setItem(AI_KEY, JSON.stringify(aiCfg));
       } catch (e) {}
     }
 
@@ -1718,7 +1774,9 @@
     }
 
     function buildPairingUrl() {
-      const payload = toBase64Url(JSON.stringify({ t: syncCfg.token, g: syncCfg.gistId }));
+      const obj = { t: syncCfg.token, g: syncCfg.gistId };
+      if (aiCfg.apiKey) obj.k = aiCfg.apiKey;
+      const payload = toBase64Url(JSON.stringify(obj));
       const base = (location.protocol === 'http:' || location.protocol === 'https:')
         ? (location.origin + location.pathname)
         : APP_PUBLIC_URL;
@@ -1730,6 +1788,10 @@
         if (!location.hash || !location.hash.startsWith('#sync=')) return false;
         const encoded = location.hash.slice(6);
         const decoded = JSON.parse(fromBase64Url(encoded));
+        if (decoded && decoded.k) {
+          aiCfg.apiKey = decoded.k;
+          saveAiCfg();
+        }
         if (decoded && decoded.t && decoded.g) {
           syncCfg.token = decoded.t;
           syncCfg.gistId = decoded.g;
@@ -1969,9 +2031,8 @@
       html += '  <div class="topbar-actions">';
       html += '    <div class="desktop-search-wrap"><input type="search" id="global-search-input" placeholder="Rechercher tâche, pièce..." value="' + escapeHtml(ui.search) + '" data-action="search-input"></div>';
       html += '    <button type="button" id="topbar-sync-pill" class="sync-pill ' + pillInfo.cls + '" data-action="sync-pill" title="État synchronisation">' + escapeHtml(pillInfo.text) + '</button>';
-      html += '    <button type="button" class="btn btn-sm btn-primary btn-touch" data-action="open-dictate-modal" title="Dicter mes travaux">🎙️<span class="desktop-only"> Dicter</span></button>';
-      html += '    <button type="button" class="btn btn-sm mobile-only btn-touch" data-action="open-expense-modal" title="Ajouter un achat">💶</button>';
-      html += '    <button type="button" class="btn btn-touch" data-action="open-task-modal">' + iconSvg('plus') + '<span class="desktop-only">Nouvelle tâche</span></button>';
+      html += '    <button type="button" class="btn btn-sm btn-primary btn-touch desktop-only" data-action="open-dictate-modal" title="Dicter mes travaux">🎙️ Dicter</button>';
+      html += '    <button type="button" class="btn btn-primary btn-touch" data-action="open-task-modal">' + iconSvg('plus') + '<span class="desktop-only">Nouvelle tâche</span></button>';
       html += '  </div>';
       html += '</header>';
 
@@ -2012,6 +2073,8 @@
 
       html += '</main>';
       html += '</div>';
+
+      html += '<button type="button" class="fab-mic mobile-only no-print' + (state.activeTimer ? ' with-timer' : '') + '" data-action="open-dictate-modal" aria-label="Dicter des travaux">🎙️</button>';
 
       html += '<nav class="bottom-nav mobile-only no-print" aria-label="Navigation mobile">';
       navItems.forEach(item => {
@@ -2105,22 +2168,34 @@
       html += '  <div class="kpi-card"><div class="kpi-label">Chantier en direct</div><div class="kpi-value">' + s.doing + ' <span style="font-size:13px;font-weight:600;color:var(--ui-muted)">en cours</span></div><div class="kpi-sub tabular">' + s.waiting + ' en attente · ' + s.todo + ' à faire</div></div>';
       html += '</section>';
 
-      // Avancement par pièce
+      // Avancement par pièce regroupé par étage
       html += '<section class="card">';
       html += '  <div class="card-header"><h2 class="card-title">🏠 Avancement pièce par pièce</h2><button type="button" class="btn btn-sm" data-action="open-room-modal">+ Pièce</button></div>';
       if (!state.rooms.length) {
         html += '<div style="color:var(--ui-muted)">Aucune pièce créée.</div>';
       } else {
-        html += '<div class="rooms-grid">';
-        state.rooms.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).forEach(room => {
-          const rs = computeStats(state.tasks.filter(t => t.roomId === room.id));
-          html += '<button type="button" class="card" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px" data-action="goto-room" data-id="' + escapeHtml(room.id) + '">';
-          html += '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-weight:700;font-size:15px">' + escapeHtml(room.icon || '🏠') + ' ' + escapeHtml(room.name) + '</div><span class="badge tabular">' + rs.pct + '%</span></div>';
-          html += '  <div class="progress-track"><div class="progress-fill" style="width:' + rs.pct + '%"></div></div>';
-          html += '  <div class="task-stats"><span>' + rs.done + '/' + rs.total + ' faites</span><span>⏱️ ' + escapeHtml(formatMinutes(rs.spentMin)) + '</span><span>💶 ' + escapeHtml(formatEuro(rs.actCost)) + '</span></div>';
-          html += '</button>';
+        const sortedR = state.rooms.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        const byFloor = new Map();
+        sortedR.forEach(room => {
+          const fl = (room.floor || 'Autres').trim() || 'Autres';
+          if (!byFloor.has(fl)) byFloor.set(fl, []);
+          byFloor.get(fl).push(room);
         });
-        html += '</div>';
+        byFloor.forEach((roomsInFloor, floorName) => {
+          const floorIds = roomsInFloor.map(r => r.id);
+          const fs = computeStats(state.tasks.filter(t => floorIds.includes(t.roomId)));
+          html += '<div class="floor-group-head"><span>' + escapeHtml(floorName) + '</span><span class="tabular">' + fs.pct + '% · ' + fs.done + '/' + fs.total + ' faites</span></div>';
+          html += '<div class="rooms-grid">';
+          roomsInFloor.forEach(room => {
+            const rs = computeStats(state.tasks.filter(t => t.roomId === room.id));
+            html += '<button type="button" class="card" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px" data-action="goto-room" data-id="' + escapeHtml(room.id) + '">';
+            html += '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-weight:700;font-size:15px">' + escapeHtml(room.icon || '🏠') + ' ' + escapeHtml(room.name) + '</div><span class="badge tabular">' + rs.pct + '%</span></div>';
+            html += '  <div class="progress-track"><div class="progress-fill" style="width:' + rs.pct + '%"></div></div>';
+            html += '  <div class="task-stats"><span>' + rs.done + '/' + rs.total + ' faites</span><span>⏱️ ' + escapeHtml(formatMinutes(rs.spentMin)) + '</span><span>💶 ' + escapeHtml(formatEuro(rs.actCost)) + '</span></div>';
+            html += '</button>';
+          });
+          html += '</div>';
+        });
       }
       html += '</section>';
 
@@ -2287,11 +2362,15 @@
       html += '  </form>';
       html += '</section>';
 
-      // Barre Filtres + Vue
+      // Barre Filtres + Courses + Vue
+      const shopScopeCount = roomScopeTasks.filter(t => t.status !== 'done' && (!t.materialsReady || t.isShopping)).length;
       html += '<section class="card no-print" style="padding:10px 12px">';
       html += '  <div class="filters-row">';
-      html += '    <div style="display:flex;gap:8px;align-items:center">';
+      html += '    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">';
       html += '      <button type="button" class="btn btn-sm" data-action="toggle-filters">🔍 Filtres' + (activeFiltersCount ? ' (' + activeFiltersCount + ')' : '') + '</button>';
+      if (shopScopeCount > 0) {
+        html += '    <button type="button" class="btn btn-sm' + (ui.filterStatus === 'shopping' ? ' btn-primary' : '') + '" data-action="toggle-shopping-filter">🛒 Courses (' + shopScopeCount + ')</button>';
+      }
       if (activeFiltersCount) html += '<button type="button" class="btn btn-sm btn-ghost" data-action="reset-filters">Réinitialiser</button>';
       html += '    </div>';
       html += '    <div class="view-switch" role="group" aria-label="Mode d’affichage">';
@@ -2625,6 +2704,24 @@
       }
       html += '</section>';
 
+      // Carte IA Dictée (Gemini gratuit — optionnel)
+      html += '<section id="ai-card" class="card">';
+      html += '  <div class="card-header">';
+      html += '    <div><h2 class="card-title">🧠 IA Dictée (Gemini gratuit — optionnel)</h2><div style="font-size:12px;color:var(--ui-muted)">Permet de comprendre des phrases naturelles longues, le contexte de vos pièces existantes et les mises à jour automatiques. Sans clé, le moteur local hors-ligne reste actif.</div></div>';
+      html += '    <span class="sync-pill ' + (aiCfg.apiKey ? 'ok' : '') + '">' + (aiCfg.apiKey ? '🧠 IA Active' : '⚡ Local') + '</span>';
+      html += '  </div>';
+      html += '  <div style="display:flex;flex-direction:column;gap:10px">';
+      html += '    <div><a class="btn btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔑 Obtenir une clé Gemini gratuite (Google AI Studio)</a></div>';
+      html += '    <form class="form-grid form-grid-2" data-action="save-ai-form">';
+      html += '      <div class="field" style="grid-column:1/-1"><label>Clé API Gemini (stockée uniquement sur vos appareils)</label><input type="password" name="apiKey" value="' + escapeHtml(aiCfg.apiKey) + '" placeholder="AIza..." autocomplete="off"></div>';
+      html += '      <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end">';
+      if (aiCfg.apiKey) html += '<button type="button" class="btn btn-danger" data-action="clear-ai-key">Effacer</button>';
+      html += '        <button type="submit" class="btn btn-primary">Enregistrer la clé IA</button>';
+      html += '      </div>';
+      html += '    </form>';
+      html += '  </div>';
+      html += '</section>';
+
       // Infos du chantier
       html += '<section class="card">';
       html += '  <div class="card-header"><h2 class="card-title">🏗️ Informations du chantier</h2></div>';
@@ -2685,6 +2782,7 @@
       else if (m.type === 'pack') content = renderPackModal();
       else if (m.type === 'bulk') content = renderBulkModal(m);
       else if (m.type === 'dictate') content = renderDictateModal(m);
+      else if (m.type === 'confirm-buy') content = renderConfirmBuyModal(m);
       else if (m.type === 'conflict') content = renderConflictModal(m);
       else if (m.type === 'blank') content = renderBlankModal();
       else if (m.type === 'photo') content = renderPhotoLightbox(m.src, m.title);
@@ -3011,8 +3109,8 @@
     }
 
     const DICTATE_SAMPLES = [
-      "Dans la buanderie j'ai cassé l'ancien meuble en 2h, j'ai refait la plomberie et posé le carrelage en 5h pour 280 euros. Il faut que j'achète de la colle carrelage et un robinet d'arrêt.",
-      "Dans la chambre 2 j'ai peint les murs hier en 3h. Il faut que je prévoie le parquet et les plinthes pour 450 euros. Il faut que j'achète des prises électriques et des ampoules."
+      "Dans la buanderie j'ai cassé l'ancien meuble en 2h, j'ai refait la plomberie et posé le carrelage en 5h pour 280 euros. Il faut que j'achète de la colle à carrelage et un robinet d'arrêt.",
+      "À l'étage j'ai peint les deux chambres hier en 4h et j'ai payé 120 euros de peinture. Il faut que je prévoie le parquet pour le palier et acheter des prises électriques."
     ];
 
     function renderDictateModal(m) {
@@ -3026,6 +3124,11 @@
       let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
       html += '  <div class="modal-head"><h2 class="modal-title">🎙️ Dictée intelligente</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
       html += '  <div class="modal-body">';
+
+      html += '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--ui-alt)">';
+      html += '      <span style="font-size:12px;font-weight:600">' + (aiCfg.apiKey ? '🧠 Mode IA Gemini actif (hors-ligne → local)' : '⚡ Mode local hors-ligne') + (m.usedEngine ? ' · Analysé via ' + escapeHtml(m.usedEngine) : '') + '</span>';
+      html += '      <button type="button" class="btn btn-sm" data-action="goto-ai-settings">' + (aiCfg.apiKey ? '⚙️ Config IA' : '🧠 Activer IA gratuite') + '</button>';
+      html += '    </div>';
 
       html += '    <div class="field">';
       html += '      <label>Pièce par défaut (si non précisée dans votre phrase)</label>';
@@ -3044,8 +3147,8 @@
       html += '    </div>';
 
       html += '    <div class="field">';
-      html += '      <label>Dictez ou tapez librement ce que vous avez fait, ce qu’il faut acheter ou prévoir</label>';
-      html += '      <textarea id="dictate-textarea" style="min-height:110px" placeholder="Ex. Dans la buanderie j’ai cassé le mur en 2h, j’ai refait la plomberie et posé le carrelage. Il faut que j’achète de la colle et des joints. Il faut que je prévoie la peinture de la chambre 2.">' + escapeHtml(m.text || '') + '</textarea>';
+      html += '      <label>Parlez naturellement : ce que vous avez fait, payé, ce qu’il faut acheter ou prévoir</label>';
+      html += '      <textarea id="dictate-textarea" style="min-height:110px" placeholder="Ex. Dans la buanderie j’ai refait la plomberie en 3h, j’ai peint les deux chambres hier, il faut que j’achète de la colle à carrelage et un mitigeur pour la salle de bain.">' + escapeHtml(m.text || '') + '</textarea>';
       html += '    </div>';
 
       html += '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">';
@@ -3053,14 +3156,20 @@
       html += '        <button type="button" class="pill-btn" data-action="dictate-sample" data-idx="0">💡 Exemple Buanderie</button>';
       html += '        <button type="button" class="pill-btn" data-action="dictate-sample" data-idx="1">💡 Exemple Étage</button>';
       html += '      </div>';
-      html += '      <button type="button" class="btn btn-primary" data-action="parse-dictate">✨ Analyser la dictée</button>';
+      html += '      <button type="button" class="btn btn-primary" data-action="parse-dictate"' + (m.analyzing ? ' disabled' : '') + '>' + (m.analyzing ? '🔄 Analyse en cours...' : '✨ Analyser la dictée') + '</button>';
       html += '    </div>';
 
       if (m.items && m.items.length) {
+        const cntDone = activeItems.filter(x => x.kind === 'done').length;
+        const cntShop = activeItems.filter(x => x.kind === 'shopping').length;
+        const cntTodo = activeItems.filter(x => x.kind === 'todo' || x.kind === 'doing' || x.kind === 'waiting').length;
+        const cntNewR = (m.newRooms || []).filter(nr => activeItems.some(it => it.roomId === nr.key)).length;
         html += '  <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
-        html += '    <div style="font-weight:700;font-size:13px;margin-bottom:8px">Éléments détectés (' + activeItems.length + '/' + m.items.length + ' sélectionnés) — ajustez si besoin :</div>';
+        html += '    <div style="font-weight:700;font-size:13px;margin-bottom:4px">Éléments détectés (' + activeItems.length + '/' + m.items.length + ')</div>';
+        html += '    <div style="font-size:12px;color:var(--ui-muted);margin-bottom:8px">' + (cntNewR ? cntNewR + ' nouvelle(s) pièce(s) · ' : '') + cntDone + ' fait(s) · ' + cntShop + ' à acheter · ' + cntTodo + ' à faire/suivre</div>';
         html += '    <div style="display:flex;flex-direction:column;gap:8px">';
         m.items.forEach((it, idx) => {
+          const matchTask = it.existingTaskId ? state.tasks.find(x => x.id === it.existingTaskId) : null;
           html += '    <div class="bulk-poste-row' + (it.checked ? ' checked' : '') + '">';
           html += '      <div style="display:flex;align-items:center;gap:8px">';
           html += '        <input type="checkbox" class="dict-item-check" data-idx="' + idx + '"' + (it.checked ? ' checked' : '') + ' data-action="dictate-toggle-item" style="width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--ui-primary);flex-shrink:0">';
@@ -3069,7 +3178,7 @@
           html += '      </div>';
           html += '      <div class="form-grid form-grid-2" style="gap:6px">';
           html += '        <select class="dict-item-kind" data-idx="' + idx + '">';
-          [['done', '✅ Fait'], ['shopping', '🛒 À acheter'], ['todo', '📝 À faire'], ['doing', '🔨 En cours'], ['waiting', '⏳ En attente']].forEach(([k, lbl]) => {
+          [['done', '✅ Fait'], ['shopping', '🛒 À acheter'], ['expense', '💶 Dépense payée'], ['todo', '📝 À faire'], ['doing', '🔨 En cours'], ['waiting', '⏳ En attente']].forEach(([k, lbl]) => {
             html += '<option value="' + k + '"' + (it.kind === k ? ' selected' : '') + '>' + lbl + '</option>';
           });
           html += '        </select>';
@@ -3087,12 +3196,18 @@
           html += '          <input type="number" class="dict-item-hours" data-idx="' + idx + '" min="0" step="0.5" placeholder="Heures" value="' + escapeHtml(it.hours || '') + '">';
           html += '          <input type="number" class="dict-item-cost" data-idx="' + idx + '" min="0" step="10" placeholder="Coût €" value="' + escapeHtml(it.cost || '') + '">';
           html += '        </div>';
+          if (matchTask) {
+            html += '      <select class="dict-item-action" data-idx="' + idx + '" style="grid-column:1/-1">';
+            html += '        <option value="update"' + (it.action === 'update' ? ' selected' : '') + '>🔄 Mettre à jour : ' + escapeHtml(matchTask.title) + '</option>';
+            html += '        <option value="create"' + (it.action !== 'update' ? ' selected' : '') + '>➕ Créer une nouvelle tâche</option>';
+            html += '      </select>';
+          }
           html += '      </div>';
           html += '    </div>';
         });
         html += '    </div>';
         html += '  </div>';
-      } else if (m.parsedOnce) {
+      } else if (m.parsedOnce && !m.analyzing) {
         html += '  <div style="font-size:13px;color:var(--ui-muted);padding:8px 0">Aucun élément détecté. Essayez avec des phrases simples comme « j’ai peint le salon » ou « il faut que j’achète du placo ».</div>';
       }
 
@@ -3103,6 +3218,27 @@
       html += '  </div>';
       html += '</div>';
       return html;
+    }
+
+    function renderConfirmBuyModal(m) {
+      const task = state.tasks.find(t => t.id === m.taskId);
+      if (!task) return '';
+      return (
+        '<div class="modal-sheet" role="dialog" aria-modal="true">' +
+          '<div class="modal-head"><h2 class="modal-title">🛒 Valider l’achat</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div style="padding:10px 12px;border-radius:10px;background:var(--ui-alt)"><strong>' + escapeHtml(task.title) + '</strong></div>' +
+            '<form id="confirm-buy-form" class="form-grid form-grid-2" data-action="confirm-buy-form">' +
+              '<div class="field"><label>Prix payé (€, optionnel)</label><input type="number" name="amount" min="0" step="0.5" placeholder="Ex. 45" value="' + escapeHtml(num(task.estimatedCost, 0) > 0 ? task.estimatedCost : '') + '"></div>' +
+              '<div class="field"><label>Magasin / Note (optionnel)</label><input type="text" name="label" placeholder="Ex. Leroy Merlin"></div>' +
+            '</form>' +
+          '</div>' +
+          '<div class="modal-foot">' +
+            '<button type="button" class="btn" data-action="quick-buy-noprice" data-id="' + escapeHtml(task.id) + '">✓ Acheté (sans prix)</button>' +
+            '<button type="submit" form="confirm-buy-form" class="btn btn-primary">Valider avec prix</button>' +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function renderConflictModal(m) {
@@ -3397,25 +3533,37 @@
 
     const ROOM_DICT = [
       { keys: ['buanderie', 'lingerie'], name: 'Buanderie', floor: 'RDC', icon: '🧺' },
-      { keys: ['chambre 1', 'chambre une'], name: 'Chambre 1', floor: '1er étage', icon: '🛏️' },
+      { keys: ['arriere-cuisine', 'arriere cuisine'], name: 'Arrière-cuisine', floor: 'RDC', icon: '🍳' },
+      { keys: ['chambre parentale', 'suite parentale'], name: 'Chambre parentale', floor: '1er étage', icon: '🛏️' },
+      { keys: ['chambre enfant', 'chambre enfants'], name: 'Chambre enfants', floor: '1er étage', icon: '🛏️' },
+      { keys: ['chambre 1', 'chambre une', 'premiere chambre'], name: 'Chambre 1', floor: '1er étage', icon: '🛏️' },
       { keys: ['chambre 2', 'chambre deux', 'deuxieme chambre'], name: 'Chambre 2', floor: '1er étage', icon: '🛏️' },
       { keys: ['chambre 3', 'chambre trois', 'troisieme chambre'], name: 'Chambre 3', floor: '1er étage', icon: '🛏️' },
       { keys: ['chambre 4', 'chambre quatre'], name: 'Chambre 4', floor: '1er étage', icon: '🛏️' },
-      { keys: ['salle de bain', 'sdb', 'salle de bains', 'salle d\'eau'], name: 'Salle de bain', floor: '1er étage', icon: '🛁' },
+      { keys: ['chambre'], name: 'Chambre 1', floor: '1er étage', icon: '🛏️' },
+      { keys: ['salle de bain', 'salle de bains', 'salle d\'eau', 'sdb'], name: 'Salle de bain', floor: '1er étage', icon: '🛁' },
       { keys: ['toilettes', 'toilette', 'wc'], name: 'WC', floor: 'RDC', icon: '🚽' },
       { keys: ['cuisine'], name: 'Cuisine', floor: 'RDC', icon: '🍳' },
-      { keys: ['salon', 'sejour', 'piece de vie', 'salle a manger'], name: 'Salon / Séjour', floor: 'RDC', icon: '🛋️' },
+      { keys: ['salle a manger', 'piece de vie', 'sejour', 'salon'], name: 'Salon / Séjour', floor: 'RDC', icon: '🛋️' },
+      { keys: ['cage d\'escalier', 'escalier'], name: 'Escalier', floor: '1er étage', icon: '🪜' },
       { keys: ['palier'], name: 'Palier / Couloir', floor: '1er étage', icon: '🚪' },
-      { keys: ['couloir', 'entree', 'degagement'], name: 'Entrée / Couloir', floor: 'RDC', icon: '🚪' },
+      { keys: ['degagement', 'couloir', 'entree'], name: 'Entrée / Couloir', floor: 'RDC', icon: '🚪' },
       { keys: ['bureau'], name: 'Bureau', floor: '1er étage', icon: '🖥️' },
       { keys: ['dressing'], name: 'Dressing', floor: '1er étage', icon: '👕' },
       { keys: ['cellier', 'garde manger'], name: 'Cellier', floor: 'RDC', icon: '📦' },
-      { keys: ['garage', 'atelier'], name: 'Garage', floor: 'RDC', icon: '🚗' },
-      { keys: ['combles', 'grenier', 'sous pente'], name: 'Combles', floor: 'Combles', icon: '🪜' },
+      { keys: ['atelier', 'garage'], name: 'Garage', floor: 'RDC', icon: '🚗' },
+      { keys: ['veranda'], name: 'Véranda', floor: 'RDC', icon: '🪟' },
+      { keys: ['sous pente', 'grenier', 'combles'], name: 'Combles', floor: 'Combles', icon: '🪜' },
       { keys: ['sous-sol', 'sous sol', 'cave'], name: 'Sous-sol', floor: 'Sous-sol', icon: '🧱' },
-      { keys: ['terrasse', 'jardin', 'exterieur', 'facade'], name: 'Extérieur', floor: 'Extérieur', icon: '🌿' },
-      { keys: ['etage'], name: 'Étage', floor: '1er étage', icon: '🏠' }
+      { keys: ['exterieur', 'terrasse', 'jardin', 'facade'], name: 'Extérieur', floor: 'Extérieur', icon: '🌿' }
     ];
+
+    function hasWordPhrase(normHaystack, phrase) {
+      if (!phrase) return false;
+      const esc = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(?:^|[^a-z0-9])' + esc + '(?:$|[^a-z0-9])');
+      return re.test(normHaystack);
+    }
 
     function detectPosteId(normSeg) {
       const customMatch = state.postes.find(p => {
@@ -3431,7 +3579,7 @@
         { id: 'p_elec', kw: ['elec', 'prise', 'interrupteur', 'gaine', 'cable', 'tableau', 'disjoncteur', 'spot', 'luminaire', 'applique', 'ampoule', 'saignee', 'boitier', 'rj45', 'internet'] },
         { id: 'p_plomb', kw: ['plomb', 'eau', 'tuyau', 'multicouche', 'per', 'cuivre', 'evacuation', 'pvc', 'siphon', 'robinet', 'mitigeur', 'chauffe-eau', 'ballon', 'radiateur', 'chauffage', 'vmc', 'chaudiere'] },
         { id: 'p_menu', kw: ['porte', 'fenetre', 'velux', 'baie', 'volet', 'bloc-porte', 'chambranle', 'serrure', 'poignee', 'menuiserie', 'placard'] },
-        { id: 'p_sols', kw: ['carrelage', 'carrele', 'faience', 'parquet', 'stratifie', 'lino', 'sol', 'plinthe', 'credence', 'zellige', 'spec', 'colle carrelage', 'joint', 'seuil'] },
+        { id: 'p_sols', kw: ['carrelage', 'carrele', 'faience', 'parquet', 'stratifie', 'lino', 'sol', 'plinthe', 'credence', 'zellige', 'spec', 'colle a carrelage', 'colle carrelage', 'joint', 'seuil'] },
         { id: 'p_peint', kw: ['peint', 'peinture', 'sous-couche', 'couche', 'enduit', 'ponc', 'rebouch', 'rouleau', 'pinceau', 'papier peint', 'tapisserie', 'mur'] },
         { id: 'p_cuisdb', kw: ['cuisine', 'caisson', 'plan de travail', 'ilot', 'evier', 'meuble', 'vasque', 'douche', 'baignoire', 'paroi', 'wc', 'cuvette', 'lavabo', 'machine a laver', 'lave-linge'] },
         { id: 'p_fin', kw: ['finition', 'silicone', 'patere', 'miroir', 'nettoy', 'menage', 'etager', 'tringle', 'rideau'] },
@@ -3447,24 +3595,92 @@
       return state.postes[0] ? state.postes[0].id : '';
     }
 
-    function detectRoomInSegment(normSeg, newRoomsMap) {
-      const existingSorted = state.rooms.slice().sort((a, b) => b.name.length - a.name.length);
-      for (let i = 0; i < existingSorted.length; i++) {
-        const r = existingSorted[i];
-        const rn = normText(r.name);
-        if (rn && normSeg.includes(rn)) return r.id;
+    function ensureDictRoom(name, floor, icon, newRoomsMap) {
+      const match = state.rooms.find(r => normText(r.name) === normText(name));
+      if (match) return match.id;
+      const key = '__new__' + normText(name).replace(/[^a-z0-9]+/g, '_');
+      if (!newRoomsMap[key]) {
+        newRoomsMap[key] = { key, name, floor, icon };
       }
-      for (let i = 0; i < ROOM_DICT.length; i++) {
-        const entry = ROOM_DICT[i];
-        if (entry.keys.some(k => normSeg.includes(k))) {
-          const match = state.rooms.find(r => normText(r.name) === normText(entry.name));
-          if (match) return match.id;
-          const key = '__new__' + normText(entry.name).replace(/[^a-z0-9]+/g, '_');
-          if (!newRoomsMap[key]) {
-            newRoomsMap[key] = { key, name: entry.name, floor: entry.floor, icon: entry.icon };
-          }
-          return key;
+      return key;
+    }
+
+    function detectRoomsInSegment(normSeg, newRoomsMap) {
+      const found = [];
+      const addUnique = (rid) => { if (rid && !found.includes(rid)) found.push(rid); };
+
+      // Groupes multi-pièces explicites
+      if (/(?:les\s+(?:deux|2|trois|3)\s+chambres|toutes?\s+les\s+chambres)/.test(normSeg)) {
+        const existingCh = state.rooms.filter(r => normText(r.name).includes('chambre'));
+        existingCh.forEach(r => addUnique(r.id));
+        if (existingCh.length < 2) {
+          addUnique(ensureDictRoom('Chambre 1', '1er étage', '🛏️', newRoomsMap));
+          addUnique(ensureDictRoom('Chambre 2', '1er étage', '🛏️', newRoomsMap));
         }
+      }
+      if (/(?:tout\s+l'etage|l'etage\s+au\s+complet|toutes?\s+les\s+pieces\s+de\s+l'etage)/.test(normSeg)) {
+        const etageRooms = state.rooms.filter(r => /(?:etage|1er|2e|3e)/.test(normText(r.floor || '')));
+        if (etageRooms.length) {
+          etageRooms.forEach(r => addUnique(r.id));
+        } else {
+          addUnique(ensureDictRoom('Étage', '1er étage', '🏠', newRoomsMap));
+        }
+      }
+
+      // Pièces existantes (nom complet ou mots distinctifs >= 3 chars)
+      const existingSorted = state.rooms.slice().sort((a, b) => b.name.length - a.name.length);
+      existingSorted.forEach(r => {
+        const rn = normText(r.name);
+        if (rn && hasWordPhrase(normSeg, rn)) {
+          addUnique(r.id);
+          return;
+        }
+        const words = rn.split(/[\s\/-]+/).filter(w => w.length >= 4 || w === 'wc' || w === 'sdb');
+        if (words.some(w => hasWordPhrase(normSeg, w))) {
+          addUnique(r.id);
+        }
+      });
+
+      // Dictionnaire standard (évite de recréer si une pièce existante a déjà été trouvée pour ce mot)
+      ROOM_DICT.forEach(entry => {
+        if (entry.keys.some(k => hasWordPhrase(normSeg, k))) {
+          const already = found.some(rid => {
+            const r = getRoomById(rid);
+            if (!r) return false;
+            const rn = normText(r.name);
+            return entry.keys.some(k => hasWordPhrase(rn, k));
+          });
+          if (!already) {
+            addUnique(ensureDictRoom(entry.name, entry.floor, entry.icon, newRoomsMap));
+          }
+        }
+      });
+
+      // Fallback générique "à l'étage" si aucune pièce précise n'a été trouvée
+      if (!found.length && hasWordPhrase(normSeg, 'etage')) {
+        const etageRooms = state.rooms.filter(r => /(?:etage|1er|2e)/.test(normText(r.floor || '')));
+        if (etageRooms.length === 1) addUnique(etageRooms[0].id);
+        else addUnique(ensureDictRoom('Étage', '1er étage', '🏠', newRoomsMap));
+      }
+
+      const isTrailingScope = /\b(?:pour\s+(?:la|le|l'|les)|de\s+(?:la|l'))\s+(?:buanderie|chambre|salle\s+de\s+bain|sdb|cuisine|salon|sejour|wc|toilettes|palier|couloir|entree|bureau|garage|dressing|cellier|combles|sous-sol|terrasse|exterieur|etage)/.test(normSeg)
+        && !/^(?:dans|a|en|cote|pour)\s+/.test(normSeg.trim());
+
+      return { roomIds: found, isTrailingScope };
+    }
+
+    function findMatchingTask(roomId, posteId, segNorm) {
+      if (!roomId || String(roomId).startsWith('__new__')) return null;
+      const candidates = state.tasks.filter(t => t.roomId === roomId && t.posteId === posteId);
+      if (!candidates.length) return null;
+      const words = segNorm.split(/\s+/).filter(w => w.length >= 4);
+      const scored = candidates.map(t => {
+        const tn = normText(t.title);
+        const hits = words.filter(w => tn.includes(w)).length;
+        return { t, score: hits + (t.status !== 'done' ? 0.5 : 0) };
+      }).sort((a, b) => b.score - a.score);
+      if (scored[0].score >= 1 || candidates.filter(t => t.status !== 'done').length === 1) {
+        return scored[0].t;
       }
       return null;
     }
@@ -3492,11 +3708,15 @@
 
     function parseDictationText(rawText, defaultRoomId) {
       const newRoomsMap = {};
-      const clauses = [];
-      const introSplit = /\s+(?=(?:et\s+)?(?:j['’]ai|on a|il faut que|il faut|faut que|faut|je dois|il faudra|faudra|reste [àa]|penser [àa]|pr[ée]voir|[àa] acheter|[àa] faire|en cours|en attente|j['’]attends)\b)/i;
-      const verbSplit = /\s*(?:,|(?:\s+et\s+))\s*(?=(?:casse|cass[ée]|d[ée]moli|d[ée]pos[ée]|refait|pos[ée]|install[ée]|mont[ée]|peint|enduit|ponc[ée]|carrel[ée]|tir[ée]|c[âa]bl[ée]|raccord[ée]|isol[ée]|plaqu[ée]|viss[ée]|coll[ée]|joint[ée]|nettoy[ée]|[ée]vacu[ée]|rebouch[ée]|chang[ée]|remplac[ée]|achet[ée]|command[ée]|pr[ée]voir)\b)/i;
+      const cleanedText = String(rawText || '')
+        .replace(/\b(?:du coup|en fait|alors|voil[àa]|ah oui|euh|ensuite|puis|apr[èe]s\s+[çc]a)\b/gi, ' ')
+        .replace(/\s+/g, ' ');
 
-      String(rawText || '').split(/[\n.!?;]+/).forEach(block => {
+      const clauses = [];
+      const introSplit = /\s+(?=(?:et\s+)?(?:j['’]ai|on a|il faut que|il faut|faut que|faut|je dois|il faudra|faudra|reste [àa]|il reste|penser [àa]|pense [àa]|pr[ée]voir|[àa] acheter|[àa] faire|en cours|en attente|j['’]attends|dans\s+(?:la|le|l['’]|les)\s+[a-z\u00C0-\u017F]+|[àa]\s+l['’][ée]tage)\b)/i;
+      const verbSplit = /\s*(?:,|(?:\s+et\s+))\s*(?=(?:casse|cass[ée]|d[ée]moli|d[ée]pos[ée]|refait|pos[ée]|install[ée]|mont[ée]|peint|enduit|ponc[ée]|carrel[ée]|tir[ée]|c[âa]bl[ée]|raccord[ée]|isol[ée]|plaqu[ée]|viss[ée]|coll[ée]|joint[ée]|nettoy[ée]|[ée]vacu[ée]|rebouch[ée]|chang[ée]|remplac[ée]|achet[ée]|pay[ée]|d[ée]pens[ée]|command[ée]|pr[ée]voir)\b)/i;
+
+      cleanedText.split(/[\n.!?;]+/).forEach(block => {
         block.trim().split(introSplit).forEach(part => {
           part.trim().split(verbSplit).forEach(sub => {
             const clean = sub.trim().replace(/^[,:\s-]+|[,:\s-]+$/g, '');
@@ -3505,17 +3725,25 @@
         });
       });
 
-      let currentRoomId = defaultRoomId || (state.rooms[0] ? state.rooms[0].id : '');
+      let currentRoomIds = [defaultRoomId || (state.rooms[0] ? state.rooms[0].id : '')];
       const items = [];
 
       clauses.forEach(rawClause => {
         const norm = normText(rawClause);
-        const foundRoomId = detectRoomInSegment(norm, newRoomsMap);
-        if (foundRoomId) currentRoomId = foundRoomId;
+        const roomDetection = detectRoomsInSegment(norm, newRoomsMap);
+        let targetRoomIds = currentRoomIds;
+        if (roomDetection.roomIds.length) {
+          targetRoomIds = roomDetection.roomIds;
+          if (!roomDetection.isTrailingScope) {
+            currentRoomIds = roomDetection.roomIds;
+          }
+        }
 
-        // Détermination du type/statut
+        // Détermination du type/statut (6 modes : done, shopping, expense, todo, doing, waiting)
         let kind = 'todo';
-        if (/(?:achet|command|il manque|manque de|aller chercher|rachet|leroy|casto|brico)/.test(norm)) {
+        if (/(?:^|\b)(?:j'ai\s+(?:achete|paye|depense|commande)|on a\s+(?:achete|paye|depense)|paye\s+\d|depense\s+\d)/.test(norm)) {
+          kind = 'expense';
+        } else if (/(?:il\s+faut.*achet|faut.*achet|dois.*achet|faudra.*achet|a\s+acheter|acheter|command|il manque|manque de|aller chercher|rachet|leroy|casto|brico)/.test(norm)) {
           kind = 'shopping';
         } else if (/(?:en attente|bloque|j'attends|attente de)/.test(norm)) {
           kind = 'waiting';
@@ -3525,9 +3753,8 @@
           kind = 'done';
         }
 
-        // Si liste d'achats séparée par "et" ou "," (ex: "acheter de la colle et un robinet")
         const subParts = kind === 'shopping'
-          ? rawClause.split(/\s*(?:,|(?:\s+et\s+))\s*/i).map(s => s.trim()).filter(Boolean)
+          ? rawClause.split(/\s*(?:,|(?:\s+et\s+(?=(?:du|de\s+la|de\s+l['’]|des|un|une|le|la|les|\d+)\b|\S{3,})))\s*/i).map(s => s.trim()).filter(Boolean)
           : [rawClause];
 
         subParts.forEach((seg, sIdx) => {
@@ -3538,11 +3765,12 @@
             ? dateShift(2)
             : (segNorm.includes('hier') ? YESTERDAY() : TODAY());
 
-          // Nettoyage du titre pour qu'il reste clair et concis
           let title = seg
-            .replace(/^(?:et\s+)?(?:il\s+faut\s+que\s+j['’]?|il\s+faut\s+que\s+|il\s+faut\s+|faut\s+que\s+j['’]?|faut\s+que\s+|faut\s+|je\s+dois\s+|il\s+faudra\s+|faudra\s+|reste\s+[àa]\s+|penser\s+[àa]\s+|pr[ée]voir\s+(?:de\s+|d['’])?|[àa]\s+pr[ée]voir\s+|j['’]ai\s+|on\s+a\s+)/i, '')
-            .replace(/^(?:acheter|achete|achet[ée]|commander|command[ée]|aller\s+chercher)\s+/i, kind === 'shopping' ? '🛒 Acheter ' : '')
-            .replace(/\b(?:dans\s+la|dans\s+le|dans\s+l['’]|pour\s+la|pour\s+le|pour\s+l['’]|sur\s+la|sur\s+le)\s+(?:buanderie|chambre\s*\d*|salle\s+de\s+bain|sdb|cuisine|salon|s[ée]jour|wc|toilettes|palier|couloir|entr[ée]e|bureau|garage|dressing|cellier|combles|sous-sol|terrasse|ext[ée]rieur|[ée]tage)\b/ig, '')
+            .replace(/^(?:et\s+)?(?:il\s+faut\s+que\s+j['’]?|il\s+faut\s+que\s+|il\s+faut\s+|faut\s+que\s+j['’]?|faut\s+que\s+|faut\s+|je\s+dois\s+|il\s+faudra\s+|faudra\s+|reste\s+[àa]\s+|il\s+reste\s+(?:[àa]\s+)?|penser\s+[àa]\s+|pense\s+[àa]\s+|pr[ée]voir\s+(?:de\s+|d['’])?|[àa]\s+pr[ée]voir\s+|j['’]ai\s+|on\s+a\s+)/i, '')
+            .replace(/^(?:acheter|achete|achet[ée]|commander|command[ée]|aller\s+chercher)\s+/i, '')
+            .replace(/^(?:pay[ée]|d[ée]pens[ée])\s+\d+(?:[.,]\d+)?\s*(?:euros?|eur|€|balles?)\s*(?:de\s+|d['’]|pour\s+)?/i, '')
+            .replace(/\b(?:dans\s+(?:la|le|l['’]|les)|pour\s+(?:la|le|l['’]|les)|sur\s+(?:la|le|l['’])|c[ôo]t[ée])\s+(?:buanderie|chambre\s*\d*|deux\s+chambres|2\s+chambres|salle\s+de\s+bains?|sdb|cuisine|arri[èe]re-cuisine|salon|s[ée]jour|wc|toilettes|palier|couloir|entr[ée]e|escalier|bureau|garage|atelier|dressing|cellier|v[ée]randa|combles|sous-sol|terrasse|ext[ée]rieur|tout\s+l['’][ée]tage|[ée]tage)\b/ig, '')
+            .replace(/\b[àa]\s+l['’][ée]tage\b/ig, '')
             .replace(/\b(?:en|pendant)\s+\d+(?:[.,]\d+)?\s*(?:h(?:eures?)?(?:\s*\d{1,2})?|min(?:utes?)?|jours?)\b/ig, '')
             .replace(/\b(?:pour|a|à)\s+\d+(?:[.,]\d+)?\s*(?:euros?|eur|€|balles?)\b/ig, '')
             .replace(/\b(?:avant[- ]hier|hier|aujourd['’]hui)\b/ig, '')
@@ -3554,9 +3782,8 @@
             title = '🛒 Acheter ' + title;
           }
 
-          // Ignore un segment qui ne contenait que le nom de la pièce ("Dans la buanderie")
           if (!title || title === '🛒 Acheter') {
-            if (foundRoomId && sIdx === 0 && subParts.length === 1) return;
+            if (roomDetection.roomIds.length && sIdx === 0 && subParts.length === 1) return;
             const pFallback = getPosteById(detectPosteId(segNorm));
             title = pFallback ? pFallback.name : 'Travaux';
           }
@@ -3564,20 +3791,141 @@
           title = title.charAt(0).toUpperCase() + title.slice(1);
           const posteId = detectPosteId(segNorm);
 
-          items.push({
-            checked: true,
-            title,
-            kind,
-            roomId: currentRoomId,
-            posteId,
-            hours,
-            cost,
-            date
+          targetRoomIds.forEach(rid => {
+            const matchTask = (kind === 'done' || kind === 'doing' || kind === 'expense')
+              ? findMatchingTask(rid, posteId, segNorm)
+              : null;
+            items.push({
+              checked: true,
+              action: matchTask ? 'update' : 'create',
+              existingTaskId: matchTask ? matchTask.id : '',
+              title,
+              kind,
+              roomId: rid,
+              posteId,
+              hours,
+              cost,
+              date
+            });
           });
         });
       });
 
       return { items, newRooms: Object.values(newRoomsMap) };
+    }
+
+    async function parseDictationWithAI(rawText, defaultRoomId) {
+      const apiKey = (aiCfg.apiKey || '').trim();
+      if (!apiKey || navigator.onLine === false) return null;
+
+      const roomsCtx = state.rooms.map(r => ({ id: r.id, name: r.name, floor: r.floor || '' }));
+      const postesCtx = state.postes.map(p => ({ id: p.id, name: p.name }));
+      const tasksCtx = state.tasks.filter(t => t.status !== 'done').slice(0, 50).map(t => ({
+        id: t.id, roomId: t.roomId, posteId: t.posteId, title: t.title, status: t.status
+      }));
+
+      const prompt = [
+        'Tu es un assistant de suivi de chantier de rénovation en français.',
+        'Analyse la dictée vocale ci-dessous et retourne STRICTEMENT un JSON valide avec cette structure :',
+        '{ "newRooms": [{ "key": "__new__slug", "name": "Nom", "floor": "RDC|1er étage|2e étage|Combles|Sous-sol|Extérieur", "icon": "🏠" }],',
+        '  "items": [{ "action": "create|update", "existingTaskId": "", "title": "Titre court clair", "kind": "done|shopping|expense|todo|doing|waiting", "roomId": "id_existant_ou___new__slug", "posteId": "id_poste", "hours": 0, "cost": 0, "date": "YYYY-MM-DD" }] }',
+        'Règles :',
+        '- Utilise en priorité les roomId existants. Si la dictée parle d’une pièce absente (ex. Buanderie, Chambre 2), crée-la dans newRooms avec key "__new__..." et utilise cette key comme roomId.',
+        '- Si la dictée dit "tout l’étage" ou "les deux chambres", génère un item par pièce correspondante.',
+        '- "j’ai fait/cassé/refait/posé/peint..." => kind="done". "il faut que j’achète / il manque..." => kind="shopping" (préfixe titre "🛒 Acheter ..."). "j’ai acheté/payé X€..." => kind="expense". "il faut que je prévoie/fasse..." => kind="todo".',
+        '- Si un item done/doing/expense correspond clairement à une tâche de tasksCtx dans la même pièce, mets action="update" et son existingTaskId.',
+        '- Date du jour : ' + TODAY() + '. Pièce par défaut : ' + defaultRoomId + '.',
+        'Pièces existantes : ' + JSON.stringify(roomsCtx),
+        'Postes existants : ' + JSON.stringify(postesCtx),
+        'Tâches ouvertes : ' + JSON.stringify(tasksCtx),
+        'Dictée utilisateur : ' + rawText
+      ].join('\n');
+
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(aiCfg.model || 'gemini-2.5-flash') + ':generateContent?key=' + encodeURIComponent(apiKey);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        })
+      });
+      if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+      const data = await res.json();
+      const rawJson = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+        ? data.candidates[0].content.parts[0].text
+        : '';
+      if (!rawJson) throw new Error('Réponse IA vide');
+      const parsed = JSON.parse(rawJson.replace(/^```json\s*|\s*```$/g, '').trim());
+      if (!parsed || !Array.isArray(parsed.items)) throw new Error('Format JSON IA inattendu');
+
+      const newRooms = Array.isArray(parsed.newRooms) ? parsed.newRooms.map(nr => ({
+        key: String(nr.key || ('__new__' + normText(nr.name || 'piece').replace(/[^a-z0-9]+/g, '_'))),
+        name: String(nr.name || 'Nouvelle pièce'),
+        floor: String(nr.floor || '1er étage'),
+        icon: String(nr.icon || '🏠')
+      })) : [];
+
+      const items = parsed.items.map(it => {
+        const validKinds = ['done', 'shopping', 'expense', 'todo', 'doing', 'waiting'];
+        const kind = validKinds.includes(it.kind) ? it.kind : 'todo';
+        const posteOk = getPosteById(it.posteId);
+        const roomOk = getRoomById(it.roomId) || newRooms.find(nr => nr.key === it.roomId);
+        const taskOk = it.existingTaskId ? state.tasks.find(t => t.id === it.existingTaskId) : null;
+        return {
+          checked: true,
+          action: (it.action === 'update' && taskOk) ? 'update' : 'create',
+          existingTaskId: taskOk ? taskOk.id : '',
+          title: String(it.title || (posteOk ? posteOk.name : 'Travaux')).trim(),
+          kind,
+          roomId: roomOk ? it.roomId : (defaultRoomId || (state.rooms[0] ? state.rooms[0].id : '')),
+          posteId: posteOk ? posteOk.id : (state.postes[0] ? state.postes[0].id : ''),
+          hours: num(it.hours, 0),
+          cost: num(it.cost, 0),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || '')) ? it.date : TODAY()
+        };
+      });
+
+      return { items, newRooms };
+    }
+
+    async function runDictateAnalysis() {
+      syncDictateItemsFromDom();
+      if (!ui.modal || ui.modal.type !== 'dictate') return;
+      const m = ui.modal;
+      if (!m.text || !m.text.trim()) {
+        showToast('Dictez ou écrivez d’abord quelques mots');
+        return;
+      }
+
+      if (aiCfg.apiKey && navigator.onLine !== false) {
+        m.analyzing = true;
+        renderModal();
+        try {
+          const aiRes = await parseDictationWithAI(m.text, m.defaultRoomId);
+          if (aiRes && ui.modal && ui.modal.type === 'dictate') {
+            ui.modal.items = aiRes.items;
+            ui.modal.newRooms = aiRes.newRooms;
+            ui.modal.parsedOnce = true;
+            ui.modal.analyzing = false;
+            ui.modal.usedEngine = 'IA Gemini';
+            renderModal();
+            return;
+          }
+        } catch (err) {
+          showToast('IA indisponible (' + (err && err.message ? err.message : 'erreur') + ') — bascule en mode local');
+        }
+      }
+
+      if (ui.modal && ui.modal.type === 'dictate') {
+        const res = parseDictationText(ui.modal.text, ui.modal.defaultRoomId);
+        ui.modal.items = res.items;
+        ui.modal.newRooms = res.newRooms;
+        ui.modal.parsedOnce = true;
+        ui.modal.analyzing = false;
+        ui.modal.usedEngine = 'Local';
+        renderModal();
+      }
     }
 
     function syncDictateItemsFromDom() {
@@ -3596,6 +3944,7 @@
         const pst = document.querySelector('.dict-item-poste[data-idx="' + idx + '"]');
         const hrs = document.querySelector('.dict-item-hours[data-idx="' + idx + '"]');
         const cst = document.querySelector('.dict-item-cost[data-idx="' + idx + '"]');
+        const act = document.querySelector('.dict-item-action[data-idx="' + idx + '"]');
         if (chk) it.checked = chk.checked;
         if (ttl) it.title = ttl.value;
         if (knd) it.kind = knd.value;
@@ -3603,6 +3952,7 @@
         if (pst) it.posteId = pst.value;
         if (hrs) it.hours = num(hrs.value, 0);
         if (cst) it.cost = num(cst.value, 0);
+        if (act) it.action = act.value;
       });
     }
 
@@ -3616,6 +3966,8 @@
         defaultRoomId: defRoomId,
         text: '',
         listening: false,
+        analyzing: false,
+        usedEngine: '',
         parsedOnce: false,
         items: [],
         newRooms: []
@@ -3673,6 +4025,11 @@
 
         case 'toggle-filters':
           ui.filtersOpen = !ui.filtersOpen;
+          render();
+          break;
+
+        case 'toggle-shopping-filter':
+          ui.filterStatus = ui.filterStatus === 'shopping' ? 'all' : 'shopping';
           render();
           break;
 
@@ -3820,17 +4177,45 @@
           openDictateModal();
           break;
 
+        case 'goto-ai-settings':
+          stopSpeechRecognition();
+          ui.modal = null;
+          ui.tab = 'settings';
+          render();
+          setTimeout(() => {
+            const c = document.getElementById('ai-card');
+            if (c) c.scrollIntoView({ behavior: 'smooth' });
+          }, 50);
+          break;
+
+        case 'clear-ai-key':
+          aiCfg.apiKey = '';
+          saveAiCfg();
+          render();
+          showToast('Clé IA effacée (mode local actif)');
+          break;
+
         case 'mark-material-ready': {
           const t = state.tasks.find(x => x.id === id);
           if (!t) break;
-          t.materialsReady = true;
-          if (t.isShopping) {
-            t.status = 'done';
-            if (!t.completedDate) t.completedDate = TODAY();
+          ui.modal = { type: 'confirm-buy', taskId: t.id };
+          renderModal();
+          break;
+        }
+
+        case 'quick-buy-noprice': {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) {
+            t.materialsReady = true;
+            if (t.isShopping) {
+              t.status = 'done';
+              if (!t.completedDate) t.completedDate = TODAY();
+            }
+            saveState();
           }
-          saveState();
+          ui.modal = null;
           render();
-          showToast('Matériel marqué acheté ✓');
+          showToast('Achat validé ✓');
           break;
         }
 
@@ -3839,7 +4224,7 @@
           if (!ui.modal || ui.modal.type !== 'dictate') break;
           if (ui.modal.listening) {
             stopSpeechRecognition();
-            renderModal();
+            runDictateAnalysis();
             break;
           }
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3873,7 +4258,8 @@
               if (ui.modal && ui.modal.type === 'dictate' && ui.modal.listening) {
                 ui.modal.listening = false;
                 syncDictateItemsFromDom();
-                renderModal();
+                if (ui.modal.text && ui.modal.text.trim()) runDictateAnalysis();
+                else renderModal();
               }
             };
             ui.modal.listening = true;
@@ -3895,20 +4281,14 @@
             ui.modal.items = res.items;
             ui.modal.newRooms = res.newRooms;
             ui.modal.parsedOnce = true;
+            ui.modal.usedEngine = 'Local';
             renderModal();
           }
           break;
         }
 
         case 'parse-dictate': {
-          syncDictateItemsFromDom();
-          if (ui.modal && ui.modal.type === 'dictate') {
-            const res = parseDictationText(ui.modal.text, ui.modal.defaultRoomId);
-            ui.modal.items = res.items;
-            ui.modal.newRooms = res.newRooms;
-            ui.modal.parsedOnce = true;
-            renderModal();
-          }
+          runDictateAnalysis();
           break;
         }
 
@@ -3944,15 +4324,47 @@
             }
           });
 
+          let addedCount = 0;
+          let updatedCount = 0;
+
           chosen.forEach(it => {
             const finalRoomId = createdRoomsMap[it.roomId] || it.roomId || (state.rooms[0] ? state.rooms[0].id : '');
             const isShop = it.kind === 'shopping';
-            const status = isShop ? 'todo' : it.kind;
+            const isExpense = it.kind === 'expense';
+            const status = isShop ? 'todo' : (isExpense ? 'done' : it.kind);
             const dt = it.date || TODAY();
             const hrs = num(it.hours, 0);
             const cost = num(it.cost, 0);
-            const logs = (status === 'done' && hrs > 0)
+
+            if (it.action === 'update' && it.existingTaskId) {
+              const ex = state.tasks.find(t => t.id === it.existingTaskId);
+              if (ex) {
+                if (!isExpense && status === 'done') {
+                  ex.status = 'done';
+                  if (!ex.completedDate) ex.completedDate = dt;
+                } else if (!isExpense && status === 'doing' && ex.status === 'todo') {
+                  ex.status = 'doing';
+                  if (!ex.startedDate) ex.startedDate = dt;
+                }
+                if (hrs > 0) {
+                  ex.timeLogs.push({ id: uid('log'), date: dt, minutes: Math.round(hrs * 60), who: 'Moi', note: 'Dictée : ' + it.title.trim() });
+                }
+                if (cost > 0) {
+                  ex.actualCost = num(ex.actualCost, 0) + cost;
+                  ex.expenses = ex.expenses || [];
+                  ex.expenses.push({ id: uid('exp'), date: dt, amount: cost, label: it.title.trim() });
+                }
+                if (isExpense) ex.materialsReady = true;
+                updatedCount++;
+                return;
+              }
+            }
+
+            const logs = ((status === 'done' || status === 'doing') && hrs > 0)
               ? [{ id: uid('log'), date: dt, minutes: Math.round(hrs * 60), who: 'Moi', note: 'Ajouté par dictée' }]
+              : [];
+            const exps = (isExpense || (status === 'done' && cost > 0)) && cost > 0
+              ? [{ id: uid('exp'), date: dt, amount: cost, label: it.title.trim() }]
               : [];
 
             state.tasks.unshift({
@@ -3969,16 +4381,17 @@
               isShopping: isShop,
               estimatedHours: hrs,
               estimatedCost: isShop ? cost : 0,
-              actualCost: status === 'done' ? cost : 0,
+              actualCost: (status === 'done' || isExpense) ? cost : 0,
               dueDate: '',
               startedDate: (status === 'doing' || status === 'done') ? dt : '',
               completedDate: status === 'done' ? dt : '',
               createdAt: new Date().toISOString(),
               subtasks: [],
               timeLogs: logs,
-              expenses: [],
+              expenses: exps,
               photos: []
             });
+            addedCount++;
           });
 
           const firstRoom = createdRoomsMap[chosen[0].roomId] || chosen[0].roomId;
@@ -3986,7 +4399,7 @@
           ui.modal = null;
           saveState();
           render();
-          showToast(chosen.length + ' élément(s) ajouté(s) depuis la dictée ✅');
+          showToast((addedCount ? addedCount + ' ajouté(s)' : '') + (addedCount && updatedCount ? ', ' : '') + (updatedCount ? updatedCount + ' mis à jour' : '') + ' ✅');
           break;
         }
 
@@ -4692,6 +5105,32 @@
         saveState();
         render();
         showToast('Informations enregistrées');
+      } else if (action === 'confirm-buy-form') {
+        const m = ui.modal;
+        const task = m && m.taskId ? state.tasks.find(t => t.id === m.taskId) : null;
+        if (task) {
+          const amount = num(form.amount.value, 0);
+          const label = form.label.value.trim() || task.title;
+          task.materialsReady = true;
+          if (task.isShopping) {
+            task.status = 'done';
+            if (!task.completedDate) task.completedDate = TODAY();
+          }
+          if (amount > 0) {
+            task.actualCost = num(task.actualCost, 0) + amount;
+            task.expenses = task.expenses || [];
+            task.expenses.push({ id: uid('exp'), date: TODAY(), amount, label });
+          }
+          saveState();
+        }
+        ui.modal = null;
+        render();
+        showToast('Achat validé ✓');
+      } else if (action === 'save-ai-form') {
+        aiCfg.apiKey = form.apiKey.value.trim();
+        saveAiCfg();
+        render();
+        showToast(aiCfg.apiKey ? 'Clé IA Gemini enregistrée 🧠' : 'Clé IA effacée');
       } else if (action === 'activate-sync-form') {
         activateSync(form.token.value, form.gistId.value);
       }
