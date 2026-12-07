@@ -1,0 +1,3700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C85A32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Suivi Travaux">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>Suivi de Travaux — Atelier Chantier</title>
+  <style>
+    /* ============================================================
+       THEMING : Variables locales --st-* + héritage hôte optionnel
+       (Ne jamais déclarer --background / --card / --foreground sur :root)
+       ============================================================ */
+    body {
+      --st-bg: #F6F5F2;
+      --st-card: #FFFFFF;
+      --st-sidebar: #EFECE6;
+      --st-surface-alt: #F1EFEA;
+      --st-border: #E2DFD7;
+      --st-fg: #1F1E1B;
+      --st-muted: #6A665E;
+      --st-primary: #C85A32;
+      --st-primary-hover: #B14B26;
+      --st-primary-soft: rgba(200, 90, 50, 0.12);
+      --st-success: #15803D;
+      --st-success-soft: rgba(21, 128, 61, 0.12);
+      --st-warning: #B45309;
+      --st-warning-soft: rgba(217, 119, 6, 0.14);
+      --st-error: #DC2626;
+      --st-error-soft: rgba(220, 38, 38, 0.12);
+      --st-info: #2563EB;
+      --st-info-soft: rgba(37, 99, 235, 0.12);
+      --st-shadow: 0 1px 3px rgba(24, 22, 18, 0.06), 0 1px 2px rgba(24, 22, 18, 0.04);
+      --st-shadow-lg: 0 12px 32px rgba(24, 22, 18, 0.16);
+
+      --ui-bg: var(--background, var(--st-bg));
+      --ui-card: var(--card, var(--st-card));
+      --ui-sidebar: var(--sidebar, var(--st-sidebar));
+      --ui-alt: var(--secondary, var(--st-surface-alt));
+      --ui-border: var(--card-border, var(--border, var(--st-border)));
+      --ui-fg: var(--foreground, var(--st-fg));
+      --ui-muted: var(--muted-foreground, var(--st-muted));
+      --ui-primary: var(--primary, var(--st-primary));
+      --ui-primary-fg: var(--primary-foreground, #FFFFFF);
+      --ui-success: var(--success, var(--st-success));
+      --ui-warning: var(--warning, var(--st-warning));
+      --ui-error: var(--error, var(--st-error));
+      --ui-info: var(--link, var(--st-info));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --st-bg: #161614;
+        --st-card: #201F1C;
+        --st-sidebar: #1B1A17;
+        --st-surface-alt: #2A2824;
+        --st-border: #33312C;
+        --st-fg: #F2F0EA;
+        --st-muted: #A39E93;
+        --st-primary: #E07048;
+        --st-primary-hover: #EA825C;
+        --st-primary-soft: rgba(224, 112, 72, 0.18);
+        --st-success: #4ADE80;
+        --st-success-soft: rgba(74, 222, 128, 0.15);
+        --st-warning: #FBBF24;
+        --st-warning-soft: rgba(251, 191, 36, 0.16);
+        --st-error: #F87171;
+        --st-error-soft: rgba(248, 113, 113, 0.16);
+        --st-info: #60A5FA;
+        --st-info-soft: rgba(96, 165, 250, 0.16);
+        --st-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --st-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    body[data-theme="dark"] {
+      --st-bg: #161614;
+      --st-card: #201F1C;
+      --st-sidebar: #1B1A17;
+      --st-surface-alt: #2A2824;
+      --st-border: #33312C;
+      --st-fg: #F2F0EA;
+      --st-muted: #A39E93;
+      --st-primary: #E07048;
+      --st-primary-hover: #EA825C;
+      --st-primary-soft: rgba(224, 112, 72, 0.18);
+      --st-success: #4ADE80;
+      --st-success-soft: rgba(74, 222, 128, 0.15);
+      --st-warning: #FBBF24;
+      --st-warning-soft: rgba(251, 191, 36, 0.16);
+      --st-error: #F87171;
+      --st-error-soft: rgba(248, 113, 113, 0.16);
+      --st-info: #60A5FA;
+      --st-info-soft: rgba(96, 165, 250, 0.16);
+      --st-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --st-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --ui-bg: var(--st-bg);
+      --ui-card: var(--st-card);
+      --ui-sidebar: var(--st-sidebar);
+      --ui-alt: var(--st-surface-alt);
+      --ui-border: var(--st-border);
+      --ui-fg: var(--st-fg);
+      --ui-muted: var(--st-muted);
+      --ui-primary: var(--st-primary);
+      --ui-primary-fg: #FFFFFF;
+      --ui-success: var(--st-success);
+      --ui-warning: var(--st-warning);
+      --ui-error: var(--st-error);
+      --ui-info: var(--st-info);
+    }
+
+    body[data-theme="light"] {
+      --ui-bg: var(--st-bg);
+      --ui-card: var(--st-card);
+      --ui-sidebar: var(--st-sidebar);
+      --ui-alt: var(--st-surface-alt);
+      --ui-border: var(--st-border);
+      --ui-fg: var(--st-fg);
+      --ui-muted: var(--st-muted);
+      --ui-primary: var(--st-primary);
+      --ui-primary-fg: #FFFFFF;
+      --ui-success: var(--st-success);
+      --ui-warning: var(--st-warning);
+      --ui-error: var(--st-error);
+      --ui-info: var(--st-info);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--ui-bg);
+      color: var(--ui-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Anti-zoom iOS Safari (<768px : inputs >= 16px) */
+    input, select, textarea {
+      font-size: 16px;
+      background: var(--ui-card);
+      color: var(--ui-fg);
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+      min-height: 44px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ui-primary);
+      box-shadow: 0 0 0 3px var(--st-primary-soft);
+    }
+
+    @media (min-width: 768px) {
+      input, select, textarea {
+        font-size: 14px;
+        min-height: 38px;
+        padding: 8px 10px;
+      }
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       APP SHELL (MOBILE-FIRST -> DESKTOP SIDEBAR)
+       ============================================================ */
+    .app-shell {
+      display: flex;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    .sidebar {
+      display: none;
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--ui-sidebar);
+      border-right: 1px solid var(--ui-border);
+      padding: 18px 14px;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ui-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ui-fg);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--ui-alt);
+    }
+
+    .nav-btn.active {
+      background: var(--ui-primary);
+      color: var(--ui-primary-fg);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ui-alt);
+      color: var(--ui-muted);
+      font-weight: 600;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--ui-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--ui-bg);
+      border-bottom: 1px solid var(--ui-border);
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topbar-left {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--ui-muted);
+      display: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .desktop-search-wrap {
+      display: none;
+      width: 210px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-card);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sync-pill.ok { background: var(--st-success-soft); color: var(--ui-success); border-color: transparent; }
+    .sync-pill.syncing { background: var(--st-info-soft); color: var(--ui-info); border-color: transparent; }
+    .sync-pill.dirty { background: var(--st-warning-soft); color: var(--ui-warning); border-color: transparent; }
+    .sync-pill.conflict, .sync-pill.error { background: var(--st-error-soft); color: var(--ui-error); border-color: transparent; }
+
+    @media (min-width: 860px) {
+      .sidebar { display: flex; }
+      .main-col { padding-bottom: 32px; }
+      .topbar { padding: 14px 24px; }
+      .topbar-title { font-size: 20px; }
+      .topbar-sub { display: block; }
+      .desktop-search-wrap { display: block; }
+      .mobile-only { display: none !important; }
+    }
+
+    @media (max-width: 859px) {
+      .desktop-only { display: none !important; }
+    }
+
+    /* Bottom Mobile Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--ui-card);
+      border-top: 1px solid var(--ui-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--ui-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 2px;
+      border-radius: 10px;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--ui-primary);
+      font-weight: 700;
+    }
+
+    .bottom-nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Active Timer Floating Bar */
+    .timer-bar {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      z-index: 38;
+      background: var(--ui-fg);
+      color: var(--ui-bg);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--st-shadow-lg);
+    }
+
+    @media (min-width: 860px) {
+      .timer-bar {
+        position: sticky;
+        top: 69px;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        margin: 12px 24px 0;
+        z-index: 25;
+      }
+    }
+
+    .timer-info { min-width: 0; flex: 1; }
+    .timer-label { font-size: 12px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer-task { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer-clock { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); flex-shrink: 0; }
+    .timer-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* ============================================================
+       BUTTONS, CARDS, BADGES, PROGRESS
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-card);
+      color: var(--ui-fg);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .btn-touch { min-height: 44px; min-width: 44px; }
+    .btn-primary { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-fg); }
+    .btn-primary:hover { background: var(--st-primary-hover); }
+    .btn-ghost { background: transparent; border-color: transparent; }
+    .btn-ghost:hover { background: var(--ui-alt); }
+    .btn-danger { background: var(--st-error-soft); border-color: transparent; color: var(--ui-error); }
+    .btn-success { background: var(--st-success-soft); border-color: transparent; color: var(--ui-success); }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-alt);
+      color: var(--ui-fg);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill-btn.active {
+      background: var(--ui-primary);
+      border-color: var(--ui-primary);
+      color: var(--ui-primary-fg);
+    }
+
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .content-wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 860px) {
+      .content-wrap { padding: 20px 24px; gap: 20px; }
+    }
+
+    .card {
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--st-shadow);
+      min-width: 0;
+    }
+
+    @media (min-width: 860px) {
+      .card { padding: 16px; }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+
+    .today-card {
+      background: linear-gradient(135deg, var(--st-primary-soft), transparent 70%), var(--ui-card);
+      border: 1px solid var(--ui-primary);
+    }
+
+    .demo-banner {
+      background: var(--st-primary-soft);
+      border: 1px solid var(--ui-primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-banner-text { font-size: 13px; font-weight: 500; }
+    .demo-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    }
+
+    .kpi-card {
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--st-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .kpi-label { font-size: 12px; color: var(--ui-muted); font-weight: 600; }
+    .kpi-value { font-size: 22px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--ui-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    @media (min-width: 900px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .rooms-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1080px) { .rooms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--ui-alt); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--ui-primary); transition: width 0.25s ease; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--ui-alt);
+      color: var(--ui-fg);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .badge-btn {
+      border: none;
+      cursor: pointer;
+      min-height: 28px;
+      padding: 4px 10px;
+    }
+
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .status-todo { background: var(--ui-alt); color: var(--ui-muted); }
+    .status-doing { background: var(--st-info-soft); color: var(--ui-info); }
+    .status-waiting { background: var(--st-warning-soft); color: var(--ui-warning); }
+    .status-done { background: var(--st-success-soft); color: var(--ui-success); }
+
+    .prio-urgent { background: var(--st-error-soft); color: var(--ui-error); }
+    .prio-high { background: var(--st-warning-soft); color: var(--ui-warning); }
+    .prio-normal { background: var(--ui-alt); color: var(--ui-muted); }
+    .prio-low { background: var(--ui-alt); color: var(--ui-muted); opacity: 0.85; }
+
+    /* ============================================================
+       ROOMS VIEW
+       ============================================================ */
+    .room-pills-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .room-pills-bar::-webkit-scrollbar { display: none; }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-card);
+      color: var(--ui-fg);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .room-pill.active { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-primary-fg); }
+    .room-pill-pct { font-size: 12px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+    .quick-add { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 720px) {
+      .quick-add { flex-direction: row; align-items: center; }
+      .quick-add .qa-title { flex: 2; }
+      .quick-add .qa-poste { flex: 1.2; }
+      .quick-add .qa-room { flex: 1.1; }
+      .quick-add .qa-hours { width: 105px; }
+    }
+
+    .filters-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .view-switch { display: inline-flex; background: var(--ui-alt); padding: 3px; border-radius: 10px; gap: 2px; }
+    .view-switch button { border: none; background: transparent; color: var(--ui-muted); padding: 6px 10px; min-height: 36px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .view-switch button.active { background: var(--ui-card); color: var(--ui-fg); box-shadow: var(--st-shadow); }
+
+    .filters-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--ui-border); }
+    @media (min-width: 680px) { .filters-panel { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .task-group-title { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ui-muted); margin: 8px 0 6px; }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .task-card {
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-left: 4px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--st-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card.is-done { opacity: 0.78; }
+    .task-card-top { display: flex; align-items: flex-start; gap: 10px; }
+
+    .task-check-btn { width: 44px; height: 44px; margin: -6px 0 -6px -6px; border: none; background: transparent; display: grid; place-items: center; flex-shrink: 0; border-radius: 10px; }
+    .task-check-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--ui-muted); display: grid; place-items: center; background: var(--ui-card); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+    .task-check-btn.checked .task-check-box { background: var(--ui-success); border-color: var(--ui-success); }
+
+    .task-main { flex: 1; min-width: 0; }
+    .task-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; word-break: break-word; }
+    .task-card.is-done .task-title { text-decoration: line-through; color: var(--ui-muted); }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .task-stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--ui-border); align-items: center; }
+
+    .kanban-board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .kanban-col { min-width: 285px; width: 285px; flex: 1 0 285px; background: var(--ui-alt); border: 1px solid var(--ui-border); border-radius: 12px; padding: 10px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; }
+    .kanban-col-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; padding: 2px 4px; }
+
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    table.data-table th, table.data-table td { padding: 10px 8px; border-bottom: 1px solid var(--ui-border); text-align: left; vertical-align: middle; }
+    table.data-table th { font-size: 12px; color: var(--ui-muted); font-weight: 700; }
+
+    .poste-bar-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--ui-border); }
+    .poste-bar-row:last-child { border-bottom: none; }
+    .poste-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .timeline-day { display: flex; flex-direction: column; gap: 8px; }
+    .timeline-date { font-size: 13px; font-weight: 700; color: var(--ui-primary); padding-bottom: 4px; border-bottom: 1px solid var(--ui-border); }
+    .timeline-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--ui-alt); }
+
+    /* ============================================================
+       MODALS (BOTTOM SHEET ON MOBILE / CENTERED ON DESKTOP)
+       ============================================================ */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(15, 14, 12, 0.58); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+    .modal-sheet { width: 100%; max-height: 92dvh; background: var(--ui-card); color: var(--ui-fg); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--st-shadow-lg); padding-bottom: env(safe-area-inset-bottom); }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal-sheet { max-width: 640px; max-height: 88dvh; border-radius: 16px; padding-bottom: 0; }
+    }
+    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--ui-border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+    .modal-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--ui-border); display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; flex-shrink: 0; background: var(--ui-card); }
+
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @media (min-width: 520px) { .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--ui-muted); }
+
+    .checkbox-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--ui-border); border-radius: 10px; cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { width: 22px; height: 22px; min-height: 22px; accent-color: var(--ui-primary); margin: 0; }
+
+    details.more-options {
+      border: 1px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--ui-alt);
+    }
+    details.more-options summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    details.more-options[open] summary {
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .photo-thumb { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--ui-border); aspect-ratio: 1 / 1; background: var(--ui-alt); }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-del-btn { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.72); color: #FFFFFF; font-size: 14px; display: grid; place-items: center; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; background: var(--ui-fg); color: var(--ui-bg); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: var(--st-shadow-lg); max-width: 90vw; text-align: center; }
+    @media (min-width: 860px) { .toast { bottom: 24px; } }
+
+    /* ============================================================
+       PRINT / PDF REPORT
+       ============================================================ */
+    .print-only { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; color: #111111 !important; font-size: 12px; }
+      .sidebar, .topbar, .bottom-nav, .timer-bar, .no-print, .modal-backdrop, .toast { display: none !important; }
+      .main-col { padding: 0 !important; }
+      .content-wrap { display: none !important; }
+      .print-only { display: block !important; padding: 16px; }
+      .print-section { margin-bottom: 18px; page-break-inside: avoid; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+      .print-table th, .print-table td { border: 1px solid #CCCCCC; padding: 6px 8px; text-align: left; font-size: 12px; }
+      .print-table th { background: #F2F2F2; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="print-root" class="print-only"></div>
+  <div id="toast-root"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const STORAGE_KEY = 'suivi_travaux_v1';
+    const SYNC_KEY = 'suivi_travaux_sync_v1';
+    const GIST_API = 'https://api.github.com/gists';
+    const GIST_FILENAME = 'suivi-travaux-data.json';
+    const APP_PUBLIC_URL = 'https://mbineau.github.io/suivi-travaux/';
+
+    function dateShift(daysAgo) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() - (daysAgo || 0));
+      return dt.toISOString().slice(0, 10);
+    }
+    const TODAY = () => dateShift(0);
+    const YESTERDAY = () => dateShift(1);
+
+    /* ------------------------------------------------------------
+       HELPERS & ESCAPING
+       ------------------------------------------------------------ */
+    function uid(prefix) {
+      return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function num(v, fallback) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : (fallback || 0);
+    }
+
+    function formatMinutes(totalMin) {
+      const m = Math.max(0, Math.round(num(totalMin, 0)));
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      if (h === 0) return rem + 'm';
+      if (rem === 0) return h + 'h';
+      return h + 'h ' + (rem < 10 ? '0' + rem : rem) + 'm';
+    }
+
+    function formatHoursDec(hours) {
+      return formatMinutes(Math.round(num(hours, 0) * 60));
+    }
+
+    function formatClock(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const pad = (x) => (x < 10 ? '0' + x : '' + x);
+      return pad(h) + ':' + pad(m) + ':' + pad(sec);
+    }
+
+    function formatEuro(amount) {
+      const v = num(amount, 0);
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+    }
+
+    function formatDateFR(iso) {
+      if (!iso) return '—';
+      const parts = iso.slice(0, 10).split('-');
+      if (parts.length !== 3) return iso;
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function formatDateTimeFR(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function getTaskMinutes(task) {
+      return (task.timeLogs || []).reduce((acc, log) => acc + num(log.minutes, 0), 0);
+    }
+
+    function getStatusMeta(status) {
+      switch (status) {
+        case 'doing': return { label: 'En cours', cls: 'status-doing', icon: '🔨' };
+        case 'waiting': return { label: 'En attente', cls: 'status-waiting', icon: '⏳' };
+        case 'done': return { label: 'Fait', cls: 'status-done', icon: '✅' };
+        default: return { label: 'À faire', cls: 'status-todo', icon: '📝' };
+      }
+    }
+
+    function getPriorityMeta(prio) {
+      switch (prio) {
+        case 'urgent': return { label: 'Urgente', cls: 'prio-urgent' };
+        case 'high': return { label: 'Haute', cls: 'prio-high' };
+        case 'low': return { label: 'Basse', cls: 'prio-low' };
+        default: return { label: 'Normale', cls: 'prio-normal' };
+      }
+    }
+
+    function toBase64Url(str) {
+      const b64 = btoa(unescape(encodeURIComponent(str)));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function fromBase64Url(b64u) {
+      let s = b64u.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      return decodeURIComponent(escape(atob(s)));
+    }
+
+    /* ------------------------------------------------------------
+       DEFAULT POSTES, PACKS & DEMO DATA
+       ------------------------------------------------------------ */
+    function createDefaultPostes() {
+      return [
+        { id: 'p_demo', name: 'Démolition & Préparation', color: '#78716C', icon: '🔨', order: 1 },
+        { id: 'p_gros', name: 'Gros œuvre & Maçonnerie', color: '#9A3412', icon: '🧱', order: 2 },
+        { id: 'p_isol', name: 'Isolation & Plâtrerie (Placo)', color: '#D97706', icon: '🪜', order: 3 },
+        { id: 'p_elec', name: 'Électricité', color: '#EAB308', icon: '⚡', order: 4 },
+        { id: 'p_plomb', name: 'Plomberie, Chauffage & VMC', color: '#0284C7', icon: '🚿', order: 5 },
+        { id: 'p_menu', name: 'Menuiseries (Portes & Fenêtres)', color: '#854D0E', icon: '🚪', order: 6 },
+        { id: 'p_sols', name: 'Sols (Carrelage & Parquet)', color: '#0D9488', icon: '🪵', order: 7 },
+        { id: 'p_peint', name: 'Peinture & Murs', color: '#7C3AED', icon: '🎨', order: 8 },
+        { id: 'p_cuisdb', name: 'Cuisine & Salle de bain', color: '#DB2777', icon: '🛁', order: 9 },
+        { id: 'p_fin', name: 'Finitions & Nettoyage', color: '#16A34A', icon: '✨', order: 10 },
+        { id: 'p_ext', name: 'Extérieur & Façade', color: '#4D7C0F', icon: '🏡', order: 11 }
+      ];
+    }
+
+    const TASK_PACKS = [
+      {
+        id: 'pack_peint',
+        title: '🎨 Peinture complète',
+        desc: 'Préparation, sous-couche, 2 couches et finitions',
+        items: [
+          { title: 'Lessivage, rebouchage et ponçage des murs', posteId: 'p_peint', hours: 3 },
+          { title: 'Application sous-couche plafond et murs', posteId: 'p_peint', hours: 2.5 },
+          { title: 'Peinture 2 couches murs et plafond', posteId: 'p_peint', hours: 5 },
+          { title: 'Dépose ruban de masquage et nettoyage', posteId: 'p_fin', hours: 1 }
+        ]
+      },
+      {
+        id: 'pack_sol',
+        title: '🪵 Pose parquet / sol',
+        desc: 'Préparation support, sous-couche, pose et plinthes',
+        items: [
+          { title: 'Nettoyage et contrôle planéité du sol', posteId: 'p_demo', hours: 1.5 },
+          { title: 'Pose pare-vapeur et sous-couche acoustique', posteId: 'p_sols', hours: 1.5 },
+          { title: 'Pose des lames de parquet', posteId: 'p_sols', hours: 6 },
+          { title: 'Pose plinthes et barres de seuil', posteId: 'p_fin', hours: 2 }
+        ]
+      },
+      {
+        id: 'pack_sdb',
+        title: '🛁 Rénovation Salle de bain',
+        desc: 'Plomberie, placo hydro, étanchéité, faïence et pose meuble',
+        items: [
+          { title: 'Dépose anciens sanitaires et carrelage', posteId: 'p_demo', hours: 4 },
+          { title: 'Modifications arrivées / évacuations eau', posteId: 'p_plomb', hours: 4 },
+          { title: 'Doublage BA13 hydrofuge + étanchéité SPEC', posteId: 'p_isol', hours: 6 },
+          { title: 'Pose faïence murale et carrelage sol', posteId: 'p_sols', hours: 8 },
+          { title: 'Installation douche, meuble vasque et joints silicone', posteId: 'p_cuisdb', hours: 5 }
+        ]
+      },
+      {
+        id: 'pack_cuisine',
+        title: '🍳 Aménagement Cuisine',
+        desc: 'Réseaux, montage caissons, plan de travail et crédence',
+        items: [
+          { title: 'Préparation arrivées eau et prises dédiées', posteId: 'p_elec', hours: 4 },
+          { title: 'Montage et fixation des caissons', posteId: 'p_cuisdb', hours: 6 },
+          { title: 'Découpe et pose du plan de travail + évier', posteId: 'p_cuisdb', hours: 4 },
+          { title: 'Pose électroménager et raccordements', posteId: 'p_plomb', hours: 3 },
+          { title: 'Pose crédence et joints de finition', posteId: 'p_sols', hours: 3.5 }
+        ]
+      },
+      {
+        id: 'pack_placo',
+        title: '🪜 Placo & Isolation',
+        desc: 'Ossature, isolant, plaques et bandes à joint',
+        items: [
+          { title: 'Traçage et pose ossature rails / montants', posteId: 'p_isol', hours: 3 },
+          { title: 'Passage gaines électriques dans la cloison', posteId: 'p_elec', hours: 2 },
+          { title: 'Pose laine isolante et vissage BA13', posteId: 'p_isol', hours: 4 },
+          { title: 'Bandes à joint et 2 passes d’enduit', posteId: 'p_isol', hours: 4 }
+        ]
+      },
+      {
+        id: 'pack_elec',
+        title: '⚡ Électricité d’une pièce',
+        desc: 'Saignées, gaines, boîtiers et appareillage',
+        items: [
+          { title: 'Traçage et saignées / perçages boîtiers', posteId: 'p_elec', hours: 2.5 },
+          { title: 'Tirage gaines ICTA et câblage', posteId: 'p_elec', hours: 3 },
+          { title: 'Scellement boîtiers et raccordement tableau', posteId: 'p_elec', hours: 2 },
+          { title: 'Pose prises, interrupteurs et luminaires', posteId: 'p_elec', hours: 2 }
+        ]
+      }
+    ];
+
+    function createDemoState() {
+      const today = TODAY();
+      const rooms = [
+        { id: 'r_salon', name: 'Salon / Séjour', floor: 'RDC', area: 28, icon: '🛋️', notes: 'Ouverture vers la cuisine, conservation des poutres.', order: 1 },
+        { id: 'r_cuisine', name: 'Cuisine', floor: 'RDC', area: 14, icon: '🍳', notes: 'Pose îlot central et crédence zellige.', order: 2 },
+        { id: 'r_sdb', name: 'Salle de bain', floor: '1er étage', area: 7, icon: '🛁', notes: 'Douche à l’italienne + meuble double vasque.', order: 3 },
+        { id: 'r_ch1', name: 'Chambre 1', floor: '1er étage', area: 13, icon: '🛏️', notes: 'Création d’un placard intégré sous pente.', order: 4 },
+        { id: 'r_entree', name: 'Entrée / Couloir', floor: 'RDC', area: 6, icon: '🚪', notes: 'Tableau électrique neuf et carrelage grès cérame.', order: 5 },
+        { id: 'r_ext', name: 'Extérieur', floor: 'Extérieur', area: 45, icon: '🌿', notes: 'Terrasse bois et éclairage jardin.', order: 6 }
+      ];
+
+      const tasks = [
+        {
+          id: 't_1', roomId: 'r_salon', posteId: 'p_demo', title: 'Dépose ancienne cloison et papier peint',
+          description: 'Évacuation gravats en déchetterie et nettoyage support.', status: 'done', priority: 'high',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 6, estimatedCost: 80, actualCost: 65,
+          dueDate: dateShift(14), startedDate: dateShift(16), completedDate: dateShift(14), createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's1', text: 'Couper l’électricité du mur', done: true },
+            { id: 's2', text: 'Abattre la cloison brique', done: true },
+            { id: 's3', text: 'Évacuer les gravats', done: true }
+          ],
+          timeLogs: [
+            { id: 'l1', date: dateShift(16), minutes: 210, who: 'Moi', note: 'Démolition complète' },
+            { id: 'l2', date: dateShift(14), minutes: 135, who: 'Aide / Famille', note: 'Chargement remorque + déchetterie' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_2', roomId: 'r_salon', posteId: 'p_elec', title: 'Tirage gaines prises TV et appliques',
+          description: 'Saignées dans mur porteur rebouchées au mortier.', status: 'done', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 5, estimatedCost: 190, actualCost: 175,
+          dueDate: dateShift(10), startedDate: dateShift(11), completedDate: dateShift(10), createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's4', text: 'Rainurer les murs', done: true },
+            { id: 's5', text: 'Poser boîtiers d’encastrement', done: true }
+          ],
+          timeLogs: [
+            { id: 'l3', date: dateShift(11), minutes: 180, who: 'Moi', note: 'Saignées et gaines ICTA' },
+            { id: 'l4', date: dateShift(10), minutes: 120, who: 'Moi', note: 'Câblage et scellement' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_3', roomId: 'r_salon', posteId: 'p_peint', title: 'Enduit de lissage + 2 couches blanc mat',
+          description: 'Peinture velours murs + plafond blanc mat.', status: 'doing', priority: 'high',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 8, estimatedCost: 260, actualCost: 240,
+          dueDate: today, startedDate: dateShift(3), completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's6', text: 'Sous-couche plafonds', done: true },
+            { id: 's7', text: '1ère couche murs', done: true },
+            { id: 's8', text: '2ème couche finition', done: false }
+          ],
+          timeLogs: [
+            { id: 'l5', date: dateShift(3), minutes: 195, who: 'Moi', note: 'Plafond + préparation angles' },
+            { id: 'l6', date: dateShift(1), minutes: 150, who: 'Moi', note: '1ère couche murs' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_4', roomId: 'r_salon', posteId: 'p_sols', title: 'Pose parquet chêne contrecollé + plinthes',
+          description: 'Pose flottante sur sous-couche acoustique 3mm.', status: 'todo', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 9, estimatedCost: 1150, actualCost: 1120,
+          dueDate: '', startedDate: '', completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's9', text: 'Acclimater les lames 48h', done: true },
+            { id: 's10', text: 'Poser sous-couche', done: false },
+            { id: 's11', text: 'Coller les plinthes', done: false }
+          ],
+          timeLogs: [], expenses: [], photos: []
+        },
+        {
+          id: 't_5', roomId: 'r_cuisine', posteId: 'p_plomb', title: 'Modification arrivées eau et évacuation îlot',
+          description: 'Passage multicouche Ø16 dans la dalle avant chape.', status: 'done', priority: 'urgent',
+          assignee: 'Artisan', assigneeName: 'SARL Durand Plomberie', materialsReady: true, estimatedHours: 4, estimatedCost: 650, actualCost: 620,
+          dueDate: dateShift(12), startedDate: dateShift(12), completedDate: dateShift(12), createdAt: new Date().toISOString(),
+          subtasks: [],
+          timeLogs: [
+            { id: 'l7', date: dateShift(12), minutes: 240, who: 'Artisan', note: 'Sertissage et mise en pression OK' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_6', roomId: 'r_cuisine', posteId: 'p_cuisdb', title: 'Montage caissons bas et colonne four',
+          description: 'Réglage niveaux laser et fixation murale.', status: 'doing', priority: 'high',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 10, estimatedCost: 3400, actualCost: 3400,
+          dueDate: today, startedDate: dateShift(2), completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's12', text: 'Assembler les 6 caissons', done: true },
+            { id: 's13', text: 'Mettre de niveau et solidariser', done: true },
+            { id: 's14', text: 'Poser le plan de travail', done: false }
+          ],
+          timeLogs: [
+            { id: 'l8', date: dateShift(2), minutes: 240, who: 'Moi', note: 'Montage caissons' },
+            { id: 'l9', date: today, minutes: 90, who: 'Aide / Famille', note: 'Alignement colonne four' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_7', roomId: 'r_cuisine', posteId: 'p_sols', title: 'Pose crédence zellige blanc cassé',
+          description: 'Colle blanche souple + joints fins 2mm.', status: 'waiting', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: false, estimatedHours: 5, estimatedCost: 320, actualCost: 0,
+          dueDate: '', startedDate: '', completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [], timeLogs: [], expenses: [], photos: []
+        },
+        {
+          id: 't_8', roomId: 'r_sdb', posteId: 'p_isol', title: 'Doublage BA13 hydrofuge + bandes à joint',
+          description: 'Pose sur rails M48 avec laine de verre 100mm.', status: 'done', priority: 'high',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 7, estimatedCost: 280, actualCost: 265,
+          dueDate: dateShift(9), startedDate: dateShift(11), completedDate: dateShift(9), createdAt: new Date().toISOString(),
+          subtasks: [],
+          timeLogs: [
+            { id: 'l10', date: dateShift(11), minutes: 210, who: 'Moi', note: 'Ossature + plaques hydro' },
+            { id: 'l11', date: dateShift(9), minutes: 150, who: 'Moi', note: 'Bandes calicot et enduit' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_9', roomId: 'r_sdb', posteId: 'p_sols', title: 'Étanchéité SPEC + faïence murale douche',
+          description: '2 passes de résine SPEC + bandes d’angle.', status: 'doing', priority: 'urgent',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 8, estimatedCost: 480, actualCost: 450,
+          dueDate: today, startedDate: dateShift(1), completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's15', text: 'Appliquer 2 couches SPEC', done: true },
+            { id: 's16', text: 'Carreler mur du fond', done: false },
+            { id: 's17', text: 'Faire les joints époxy', done: false }
+          ],
+          timeLogs: [
+            { id: 'l12', date: dateShift(1), minutes: 165, who: 'Moi', note: 'SPEC + démarrage calepinage' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_10', roomId: 'r_sdb', posteId: 'p_cuisdb', title: 'Installation paroi vitrée et robinetterie',
+          description: 'Mitigeur thermostatique encastré + paroi 120cm.', status: 'todo', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 4, estimatedCost: 590, actualCost: 540,
+          dueDate: '', startedDate: '', completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [], timeLogs: [], expenses: [], photos: []
+        },
+        {
+          id: 't_11', roomId: 'r_ch1', posteId: 'p_menu', title: 'Pose bloc-porte acoustique + chambranles',
+          description: 'Réglage paumelles et mousse expansive faible expansion.', status: 'done', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 3.5, estimatedCost: 310, actualCost: 295,
+          dueDate: dateShift(6), startedDate: dateShift(6), completedDate: dateShift(6), createdAt: new Date().toISOString(),
+          subtasks: [],
+          timeLogs: [
+            { id: 'l13', date: dateShift(6), minutes: 195, who: 'Moi', note: 'Pose et réglage serrure magnétique' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_12', roomId: 'r_ch1', posteId: 'p_peint', title: 'Peinture murs lin et plafond blanc',
+          description: '2 couches après ponçage fin.', status: 'todo', priority: 'low',
+          assignee: 'Moi', assigneeName: '', materialsReady: false, estimatedHours: 6, estimatedCost: 140, actualCost: 0,
+          dueDate: '', startedDate: '', completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [], timeLogs: [], expenses: [], photos: []
+        },
+        {
+          id: 't_13', roomId: 'r_entree', posteId: 'p_elec', title: 'Remplacement tableau électrique 3 rangées',
+          description: 'Repérage circuits + différentiels type A et AC.', status: 'done', priority: 'urgent',
+          assignee: 'Artisan', assigneeName: 'Élec Pro', materialsReady: true, estimatedHours: 6, estimatedCost: 980, actualCost: 950,
+          dueDate: dateShift(15), startedDate: dateShift(15), completedDate: dateShift(15), createdAt: new Date().toISOString(),
+          subtasks: [],
+          timeLogs: [
+            { id: 'l14', date: dateShift(15), minutes: 330, who: 'Artisan', note: 'Tableau aux normes NF C 15-100' }
+          ],
+          expenses: [], photos: []
+        },
+        {
+          id: 't_14', roomId: 'r_entree', posteId: 'p_fin', title: 'Pose patères, miroir et joints silicone plinthes',
+          description: 'Finitions d’entrée.', status: 'todo', priority: 'low',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 2, estimatedCost: 95, actualCost: 0,
+          dueDate: '', startedDate: '', completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [], timeLogs: [], expenses: [], photos: []
+        },
+        {
+          id: 't_15', roomId: 'r_ext', posteId: 'p_ext', title: 'Nettoyage haute pression façade + rebouchage fissures',
+          description: 'Avant peinture extérieure au printemps.', status: 'waiting', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: 5, estimatedCost: 120, actualCost: 45,
+          dueDate: '', startedDate: dateShift(5), completedDate: '', createdAt: new Date().toISOString(),
+          subtasks: [
+            { id: 's18', text: 'Kärcher pignon sud', done: true },
+            { id: 's19', text: 'Mastic façade fissures', done: false }
+          ],
+          timeLogs: [
+            { id: 'l15', date: dateShift(5), minutes: 120, who: 'Moi', note: 'Nettoyage pignon sud (bloqué par pluie)' }
+          ],
+          expenses: [], photos: []
+        }
+      ];
+
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        demoBannerDismissed: false,
+        userTheme: 'auto',
+        project: {
+          name: 'Rénovation Maison — Exemple',
+          address: '12 rue des Lilas',
+          startDate: dateShift(20),
+          budgetTarget: 15000,
+          notes: 'Chantier de démonstration. Cliquez sur "Mon chantier vierge" pour démarrer votre propre suivi.'
+        },
+        rooms,
+        postes: createDefaultPostes(),
+        tasks,
+        activeTimer: null
+      };
+    }
+
+    function createBlankState(keepRoomsAndPostes) {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        demoBannerDismissed: true,
+        userTheme: state ? state.userTheme : 'auto',
+        project: {
+          name: 'Mon Chantier',
+          address: '',
+          startDate: TODAY(),
+          budgetTarget: 0,
+          notes: ''
+        },
+        rooms: keepRoomsAndPostes && state ? state.rooms.map((r, i) => ({ ...r, order: i + 1 })) : [
+          { id: uid('r'), name: 'Pièce principale', floor: 'RDC', area: 20, icon: '🏠', notes: '', order: 1 }
+        ],
+        postes: keepRoomsAndPostes && state && state.postes.length ? state.postes.map((p, i) => ({ ...p, order: i + 1 })) : createDefaultPostes(),
+        tasks: [],
+        activeTimer: null
+      };
+    }
+
+    /* ------------------------------------------------------------
+       STATE, SYNC CONFIG & PERSISTENCE
+       ------------------------------------------------------------ */
+    let state = loadState();
+    let syncCfg = loadSyncCfg();
+    let pendingRemoteState = null;
+    let pushDebounceTimer = null;
+    let syncInFlight = false;
+
+    const ui = {
+      tab: 'dashboard',
+      selectedRoomId: 'all',
+      selectedPosteExpandId: null,
+      lastRoomId: '',
+      lastPosteId: '',
+      roomViewMode: 'list',
+      filtersOpen: false,
+      search: '',
+      filterPoste: 'all',
+      filterStatus: 'all',
+      filterPriority: 'all',
+      filterAssignee: 'all',
+      journalRoom: 'all',
+      journalPoste: 'all',
+      journalAssignee: 'all',
+      modal: null,
+      toastTimer: null
+    };
+
+    function normalizeState(parsed) {
+      parsed.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
+      parsed.postes = Array.isArray(parsed.postes) && parsed.postes.length ? parsed.postes : createDefaultPostes();
+      parsed.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+      parsed.tasks.forEach(t => {
+        t.subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
+        t.timeLogs = Array.isArray(t.timeLogs) ? t.timeLogs : [];
+        t.expenses = Array.isArray(t.expenses) ? t.expenses : [];
+        t.photos = Array.isArray(t.photos) ? t.photos : [];
+      });
+      parsed.project = parsed.project || { name: 'Mon Chantier', address: '', startDate: TODAY(), budgetTarget: 0, notes: '' };
+      parsed.userTheme = parsed.userTheme || 'auto';
+      parsed.updatedAt = parsed.updatedAt || new Date().toISOString();
+      return parsed;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDemoState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.tasks)) {
+          return createDemoState();
+        }
+        return normalizeState(parsed);
+      } catch (err) {
+        return createDemoState();
+      }
+    }
+
+    function loadSyncCfg() {
+      const def = { token: '', gistId: '', enabled: false, lastSyncAt: '', lastSyncedUpdatedAt: '', dirty: false, status: 'idle', lastError: '' };
+      try {
+        const raw = localStorage.getItem(SYNC_KEY);
+        if (!raw) return def;
+        return Object.assign(def, JSON.parse(raw) || {});
+      } catch (e) {
+        return def;
+      }
+    }
+
+    function saveSyncCfg() {
+      try {
+        localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+      } catch (e) {}
+    }
+
+    function saveState(opts) {
+      const skipSync = opts && opts.skipSync;
+      if (!skipSync) {
+        state.updatedAt = new Date().toISOString();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Espace local saturé : supprimez des photos ou exportez en JSON.');
+        return false;
+      }
+      if (!skipSync && syncCfg.enabled && syncCfg.token && syncCfg.gistId) {
+        syncCfg.dirty = true;
+        if (syncCfg.status !== 'conflict') syncCfg.status = 'dirty';
+        saveSyncCfg();
+        schedulePushToGist();
+      }
+      return true;
+    }
+
+    function getStorageUsageKB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        return Math.round((raw.length * 2) / 1024);
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function applyTheme() {
+      if (state.userTheme === 'light' || state.userTheme === 'dark') {
+        document.body.setAttribute('data-theme', state.userTheme);
+      } else {
+        document.body.removeAttribute('data-theme');
+      }
+    }
+
+    function showToast(msg) {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      root.innerHTML = '<div class="toast">' + escapeHtml(msg) + '</div>';
+      clearTimeout(ui.toastTimer);
+      ui.toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2800);
+    }
+
+    /* ------------------------------------------------------------
+       GITHUB GIST CLOUD SYNC (PRIVÉ iPHONE <-> PC)
+       ------------------------------------------------------------ */
+    function gistHeaders() {
+      return {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': 'Bearer ' + syncCfg.token,
+        'Content-Type': 'application/json'
+      };
+    }
+
+    async function readGistPayload(gist) {
+      const file = gist && gist.files ? gist.files[GIST_FILENAME] : null;
+      if (!file) return null;
+      let content = file.content;
+      if (file.truncated && file.raw_url) {
+        const r = await fetch(file.raw_url, { cache: 'no-store' });
+        if (!r.ok) throw new Error('Erreur lecture Gist (' + r.status + ')');
+        content = await r.text();
+      }
+      if (!content) return null;
+      const parsed = JSON.parse(content);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.tasks)) {
+        throw new Error('Format de sauvegarde cloud invalide');
+      }
+      return normalizeState(parsed);
+    }
+
+    function schedulePushToGist() {
+      clearTimeout(pushDebounceTimer);
+      if (navigator.onLine === false) return;
+      pushDebounceTimer = setTimeout(() => {
+        pushToGist(false);
+      }, 1800);
+    }
+
+    async function pushToGist(forceOverwrite) {
+      if (!syncCfg.enabled || !syncCfg.token || !syncCfg.gistId) return false;
+      if (syncInFlight) return false;
+      if (navigator.onLine === false) {
+        syncCfg.status = 'dirty';
+        saveSyncCfg();
+        render();
+        return false;
+      }
+      syncInFlight = true;
+      syncCfg.status = 'syncing';
+      syncCfg.lastError = '';
+      renderSyncBadgeOnly();
+      try {
+        if (!forceOverwrite && syncCfg.lastSyncedUpdatedAt) {
+          const checkRes = await fetch(GIST_API + '/' + encodeURIComponent(syncCfg.gistId), {
+            headers: gistHeaders(),
+            cache: 'no-store'
+          });
+          if (checkRes.ok) {
+            const gist = await checkRes.json();
+            const remote = await readGistPayload(gist);
+            const remoteUpdated = remote ? (remote.updatedAt || gist.updated_at || '') : '';
+            if (remote && remoteUpdated && remoteUpdated !== syncCfg.lastSyncedUpdatedAt) {
+              pendingRemoteState = remote;
+              syncCfg.status = 'conflict';
+              saveSyncCfg();
+              syncInFlight = false;
+              ui.modal = { type: 'conflict', remoteUpdated };
+              render();
+              return false;
+            }
+          }
+        }
+
+        const res = await fetch(GIST_API + '/' + encodeURIComponent(syncCfg.gistId), {
+          method: 'PATCH',
+          headers: gistHeaders(),
+          body: JSON.stringify({
+            files: {
+              [GIST_FILENAME]: { content: JSON.stringify(state) }
+            }
+          })
+        });
+        if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+        syncCfg.dirty = false;
+        syncCfg.status = 'ok';
+        syncCfg.lastSyncAt = new Date().toISOString();
+        syncCfg.lastSyncedUpdatedAt = state.updatedAt;
+        syncCfg.lastError = '';
+        saveSyncCfg();
+        syncInFlight = false;
+        renderSyncBadgeOnly();
+        return true;
+      } catch (err) {
+        syncCfg.status = 'error';
+        syncCfg.lastError = err && err.message ? err.message : 'Erreur réseau';
+        saveSyncCfg();
+        syncInFlight = false;
+        renderSyncBadgeOnly();
+        return false;
+      }
+    }
+
+    async function pullFromGist(forceOverwrite) {
+      if (!syncCfg.enabled || !syncCfg.token || !syncCfg.gistId) return false;
+      if (syncInFlight) return false;
+      if (navigator.onLine === false) return false;
+      syncInFlight = true;
+      syncCfg.status = 'syncing';
+      syncCfg.lastError = '';
+      renderSyncBadgeOnly();
+      try {
+        const res = await fetch(GIST_API + '/' + encodeURIComponent(syncCfg.gistId), {
+          headers: gistHeaders(),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+        const gist = await res.json();
+        const remote = await readGistPayload(gist);
+        if (!remote) throw new Error('Fichier introuvable dans le Gist');
+
+        const remoteUpdated = remote.updatedAt || gist.updated_at || '';
+
+        if (!forceOverwrite && syncCfg.dirty) {
+          if (syncCfg.lastSyncedUpdatedAt && remoteUpdated && remoteUpdated !== syncCfg.lastSyncedUpdatedAt) {
+            pendingRemoteState = remote;
+            syncCfg.status = 'conflict';
+            saveSyncCfg();
+            syncInFlight = false;
+            ui.modal = { type: 'conflict', remoteUpdated };
+            render();
+            return false;
+          }
+          syncInFlight = false;
+          return await pushToGist(false);
+        }
+
+        if (forceOverwrite || !syncCfg.lastSyncedUpdatedAt || (remoteUpdated && remoteUpdated > (state.updatedAt || ''))) {
+          const keepTheme = state.userTheme;
+          state = remote;
+          if (!state.userTheme) state.userTheme = keepTheme;
+          syncCfg.dirty = false;
+          syncCfg.status = 'ok';
+          syncCfg.lastSyncAt = new Date().toISOString();
+          syncCfg.lastSyncedUpdatedAt = remoteUpdated || state.updatedAt;
+          saveState({ skipSync: true });
+          saveSyncCfg();
+          syncInFlight = false;
+          render();
+          showToast('Données synchronisées depuis le cloud');
+          return true;
+        }
+
+        syncCfg.status = 'ok';
+        syncCfg.lastSyncAt = new Date().toISOString();
+        saveSyncCfg();
+        syncInFlight = false;
+        renderSyncBadgeOnly();
+        return true;
+      } catch (err) {
+        syncCfg.status = 'error';
+        syncCfg.lastError = err && err.message ? err.message : 'Erreur réseau';
+        saveSyncCfg();
+        syncInFlight = false;
+        renderSyncBadgeOnly();
+        return false;
+      }
+    }
+
+    async function syncNow() {
+      if (!syncCfg.enabled || !syncCfg.token || !syncCfg.gistId) return;
+      if (syncCfg.dirty) {
+        await pushToGist(false);
+      } else {
+        await pullFromGist(false);
+      }
+    }
+
+    async function activateSync(tokenInput, gistIdInput) {
+      const token = (tokenInput || '').trim();
+      let gistId = (gistIdInput || '').trim();
+      if (!token) {
+        showToast('Veuillez saisir un token GitHub (scope gist)');
+        return;
+      }
+      syncCfg.token = token;
+      syncCfg.status = 'syncing';
+      syncCfg.lastError = '';
+      render();
+
+      try {
+        if (!gistId) {
+          const listRes = await fetch(GIST_API + '?per_page=30', { headers: gistHeaders(), cache: 'no-store' });
+          if (!listRes.ok) throw new Error('Token refusé (HTTP ' + listRes.status + ')');
+          const gists = await listRes.json();
+          const existing = gists.find(g => g.files && g.files[GIST_FILENAME]);
+          if (existing) {
+            gistId = existing.id;
+            syncCfg.gistId = gistId;
+            syncCfg.enabled = true;
+            saveSyncCfg();
+            await pullFromGist(true);
+            showToast('Connecté au Gist existant !');
+            return;
+          }
+          // Créer un nouveau Gist secret
+          const createRes = await fetch(GIST_API, {
+            method: 'POST',
+            headers: gistHeaders(),
+            body: JSON.stringify({
+              description: 'Suivi de Travaux — Données synchronisées',
+              public: false,
+              files: { [GIST_FILENAME]: { content: JSON.stringify(state) } }
+            })
+          });
+          if (!createRes.ok) throw new Error('Création Gist refusée (HTTP ' + createRes.status + ')');
+          const created = await createRes.json();
+          syncCfg.gistId = created.id;
+          syncCfg.enabled = true;
+          syncCfg.dirty = false;
+          syncCfg.status = 'ok';
+          syncCfg.lastSyncAt = new Date().toISOString();
+          syncCfg.lastSyncedUpdatedAt = state.updatedAt;
+          saveSyncCfg();
+          render();
+          showToast('Gist secret créé et synchro activée !');
+        } else {
+          syncCfg.gistId = gistId;
+          syncCfg.enabled = true;
+          saveSyncCfg();
+          await pullFromGist(true);
+        }
+      } catch (err) {
+        syncCfg.enabled = false;
+        syncCfg.status = 'error';
+        syncCfg.lastError = err && err.message ? err.message : 'Erreur de connexion';
+        saveSyncCfg();
+        render();
+        showToast('Erreur synchro : ' + syncCfg.lastError);
+      }
+    }
+
+    function buildPairingUrl() {
+      const payload = toBase64Url(JSON.stringify({ t: syncCfg.token, g: syncCfg.gistId }));
+      const base = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? (location.origin + location.pathname)
+        : APP_PUBLIC_URL;
+      return base + '#sync=' + payload;
+    }
+
+    function initSyncFromHash() {
+      try {
+        if (!location.hash || !location.hash.startsWith('#sync=')) return false;
+        const encoded = location.hash.slice(6);
+        const decoded = JSON.parse(fromBase64Url(encoded));
+        if (decoded && decoded.t && decoded.g) {
+          syncCfg.token = decoded.t;
+          syncCfg.gistId = decoded.g;
+          syncCfg.enabled = true;
+          syncCfg.dirty = false;
+          syncCfg.lastSyncedUpdatedAt = '';
+          syncCfg.status = 'syncing';
+          syncCfg.lastError = '';
+          saveSyncCfg();
+          if (history.replaceState) {
+            history.replaceState(null, '', location.pathname + location.search);
+          } else {
+            location.hash = '';
+          }
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function getSyncPillInfo() {
+      if (!syncCfg.enabled) return { cls: '', text: '☁️ Synchro' };
+      switch (syncCfg.status) {
+        case 'syncing': return { cls: 'syncing', text: '🔄 Synchro...' };
+        case 'conflict': return { cls: 'conflict', text: '⚠️ Conflit' };
+        case 'error': return { cls: 'error', text: '❌ Synchro' };
+        case 'dirty': return { cls: 'dirty', text: '📴 À synchro' };
+        default: return { cls: 'ok', text: '☁️ OK' };
+      }
+    }
+
+    function renderSyncBadgeOnly() {
+      const pill = document.getElementById('topbar-sync-pill');
+      if (!pill) return;
+      const info = getSyncPillInfo();
+      pill.className = 'sync-pill ' + info.cls;
+      pill.textContent = info.text;
+    }
+
+    /* ------------------------------------------------------------
+       COMPUTED METRICS
+       ------------------------------------------------------------ */
+    function getRoomById(id) { return state.rooms.find(r => r.id === id) || null; }
+    function getPosteById(id) { return state.postes.find(p => p.id === id) || null; }
+
+    function computeStats(tasks) {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.status === 'done').length;
+      const doing = tasks.filter(t => t.status === 'doing').length;
+      const waiting = tasks.filter(t => t.status === 'waiting').length;
+      const todo = tasks.filter(t => t.status === 'todo').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const spentMin = tasks.reduce((s, t) => s + getTaskMinutes(t), 0);
+      const estMin = tasks.reduce((s, t) => s + Math.round(num(t.estimatedHours, 0) * 60), 0);
+      const estCost = tasks.reduce((s, t) => s + num(t.estimatedCost, 0), 0);
+      const actCost = tasks.reduce((s, t) => s + num(t.actualCost, 0), 0);
+      return { total, done, doing, waiting, todo, pct, spentMin, estMin, estCost, actCost };
+    }
+
+    function getTodayMinutes() {
+      const td = TODAY();
+      let sum = 0;
+      state.tasks.forEach(t => {
+        (t.timeLogs || []).forEach(l => {
+          if (l.date === td) sum += num(l.minutes, 0);
+        });
+      });
+      return sum;
+    }
+
+    function getFilteredTasks() {
+      const q = ui.search.trim().toLowerCase();
+      return state.tasks.filter(t => {
+        if (ui.selectedRoomId !== 'all' && t.roomId !== ui.selectedRoomId) return false;
+        if (ui.filterPoste !== 'all' && t.posteId !== ui.filterPoste) return false;
+        if (ui.filterStatus !== 'all' && t.status !== ui.filterStatus) return false;
+        if (ui.filterPriority !== 'all' && t.priority !== ui.filterPriority) return false;
+        if (ui.filterAssignee !== 'all' && t.assignee !== ui.filterAssignee) return false;
+        if (q) {
+          const room = getRoomById(t.roomId);
+          const poste = getPosteById(t.posteId);
+          const hay = [t.title, t.description, t.assigneeName, room ? room.name : '', poste ? poste.name : ''].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    /* ------------------------------------------------------------
+       TIMER ENGINE (STOP GUIDÉ)
+       ------------------------------------------------------------ */
+    let timerInterval = null;
+
+    function startTimer(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (state.activeTimer && state.activeTimer.taskId === taskId) {
+        openStopTimerModal();
+        return;
+      }
+      if (state.activeTimer && state.activeTimer.taskId !== taskId) {
+        // Enregistre proprement le chrono précédent avant d'en lancer un autre
+        const prevTask = state.tasks.find(t => t.id === state.activeTimer.taskId);
+        const sec = Math.max(0, Math.floor((Date.now() - state.activeTimer.startedAt) / 1000));
+        const mins = Math.max(1, Math.round(sec / 60));
+        if (prevTask) {
+          prevTask.timeLogs.push({
+            id: uid('log'),
+            date: TODAY(),
+            minutes: mins,
+            who: state.activeTimer.who || prevTask.assignee || 'Moi',
+            note: 'Session chronométrée (' + formatClock(sec) + ')'
+          });
+        }
+      }
+      state.activeTimer = { taskId, startedAt: Date.now(), who: task.assignee || 'Moi' };
+      if (task.status === 'todo') {
+        task.status = 'doing';
+        if (!task.startedDate) task.startedDate = TODAY();
+      }
+      saveState();
+      render();
+      showToast('Chrono démarré : ' + task.title);
+    }
+
+    function openStopTimerModal() {
+      if (!state.activeTimer) return;
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - state.activeTimer.startedAt) / 1000));
+      const mins = Math.max(1, Math.round(elapsedSec / 60));
+      ui.modal = {
+        type: 'stop-timer',
+        taskId: state.activeTimer.taskId,
+        hours: Math.floor(mins / 60),
+        minutes: mins % 60,
+        elapsedClock: formatClock(elapsedSec),
+        who: state.activeTimer.who || 'Moi',
+        note: 'Session chronométrée (' + formatClock(elapsedSec) + ')',
+        markDone: false
+      };
+      renderModal();
+    }
+
+    function cancelTimer() {
+      state.activeTimer = null;
+      saveState();
+      render();
+      showToast('Chrono annulé');
+    }
+
+    function ensureTimerTick() {
+      if (timerInterval) clearInterval(timerInterval);
+      if (!state.activeTimer) return;
+      timerInterval = setInterval(() => {
+        const el = document.getElementById('live-timer-clock');
+        if (!el || !state.activeTimer) {
+          clearInterval(timerInterval);
+          return;
+        }
+        const sec = Math.floor((Date.now() - state.activeTimer.startedAt) / 1000);
+        el.textContent = formatClock(sec);
+      }, 1000);
+    }
+
+    /* ------------------------------------------------------------
+       SVG ICONS
+       ------------------------------------------------------------ */
+    function iconSvg(name) {
+      switch (name) {
+        case 'home': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>';
+        case 'rooms': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
+        case 'postes': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+        case 'journal': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+        case 'more': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+        case 'plus': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="18" height="18"><path d="M12 5v14M5 12h14"/></svg>';
+        default: return '';
+      }
+    }
+
+    /* ------------------------------------------------------------
+       RENDER : SHELL & NAVIGATION
+       ------------------------------------------------------------ */
+    function render() {
+      applyTheme();
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      const globalStats = computeStats(state.tasks);
+      const navItems = [
+        { id: 'dashboard', label: 'Tableau de bord', short: 'Accueil', icon: 'home', badge: globalStats.pct + '%' },
+        { id: 'rooms', label: 'Pièce par pièce', short: 'Pièces', icon: 'rooms', badge: String(state.rooms.length) },
+        { id: 'postes', label: 'Postes de travaux', short: 'Postes', icon: 'postes', badge: String(state.postes.length) },
+        { id: 'journal', label: 'Journal & Temps', short: 'Journal', icon: 'journal', badge: formatMinutes(globalStats.spentMin) },
+        { id: 'settings', label: 'Paramètres & Synchro', short: 'Plus', icon: 'more', badge: '' }
+      ];
+      const currentNav = navItems.find(n => n.id === ui.tab) || navItems[0];
+      const pillInfo = getSyncPillInfo();
+
+      let html = '';
+
+      html += '<aside class="sidebar no-print">';
+      html += '  <div class="brand">';
+      html += '    <div class="brand-mark">ST</div>';
+      html += '    <div style="min-width:0">';
+      html += '      <div class="brand-title">' + escapeHtml(state.project.name || 'Suivi Travaux') + '</div>';
+      html += '      <div class="brand-sub">' + globalStats.done + '/' + globalStats.total + ' tâches · ' + formatMinutes(globalStats.spentMin) + '</div>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <nav class="nav-list" aria-label="Navigation principale">';
+      navItems.forEach(item => {
+        html += '<button type="button" class="nav-btn' + (ui.tab === item.id ? ' active' : '') + '" data-action="nav" data-tab="' + item.id + '">';
+        html += iconSvg(item.icon) + '<span>' + escapeHtml(item.label) + '</span>';
+        if (item.badge) html += '<span class="nav-badge tabular">' + escapeHtml(item.badge) + '</span>';
+        html += '</button>';
+      });
+      html += '  </nav>';
+      html += '  <div class="sidebar-footer">';
+      html += '    <button type="button" class="btn btn-primary" data-action="open-task-modal">+ Nouvelle tâche</button>';
+      html += '    <button type="button" class="btn btn-sm" data-action="open-expense-modal">💶 + Achat / Ticket</button>';
+      html += '    <button type="button" class="btn btn-sm" data-action="cycle-theme">Thème : ' + escapeHtml(themeLabel()) + '</button>';
+      html += '  </div>';
+      html += '</aside>';
+
+      html += '<div class="main-col">';
+
+      html += '<header class="topbar no-print">';
+      html += '  <div class="topbar-left">';
+      html += '    <div>';
+      html += '      <h1 class="topbar-title">' + escapeHtml(currentNav.label) + '</h1>';
+      html += '      <div class="topbar-sub">' + escapeHtml(state.project.name) + (state.project.address ? ' — ' + escapeHtml(state.project.address) : '') + '</div>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <div class="topbar-actions">';
+      html += '    <div class="desktop-search-wrap"><input type="search" id="global-search-input" placeholder="Rechercher tâche, pièce..." value="' + escapeHtml(ui.search) + '" data-action="search-input"></div>';
+      html += '    <button type="button" id="topbar-sync-pill" class="sync-pill ' + pillInfo.cls + '" data-action="sync-pill" title="État synchronisation">' + escapeHtml(pillInfo.text) + '</button>';
+      html += '    <button type="button" class="btn btn-sm mobile-only btn-touch" data-action="open-expense-modal" title="Ajouter un achat">💶</button>';
+      html += '    <button type="button" class="btn btn-primary btn-touch" data-action="open-task-modal">' + iconSvg('plus') + '<span class="desktop-only">Nouvelle tâche</span></button>';
+      html += '  </div>';
+      html += '</header>';
+
+      if (state.activeTimer) {
+        const t = state.tasks.find(x => x.id === state.activeTimer.taskId);
+        const r = t ? getRoomById(t.roomId) : null;
+        const sec = Math.floor((Date.now() - state.activeTimer.startedAt) / 1000);
+        html += '<div class="timer-bar no-print" role="status">';
+        html += '  <div class="timer-info">';
+        html += '    <div class="timer-label">⏱️ Chrono en cours' + (r ? ' · ' + escapeHtml(r.name) : '') + '</div>';
+        html += '    <div class="timer-task">' + escapeHtml(t ? t.title : 'Tâche') + '</div>';
+        html += '  </div>';
+        html += '  <div id="live-timer-clock" class="timer-clock">' + formatClock(sec) + '</div>';
+        html += '  <div class="timer-btns">';
+        html += '    <button type="button" class="btn btn-sm btn-primary" data-action="stop-timer-save">⏹ Stop</button>';
+        html += '    <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border:none" data-action="stop-timer-cancel" title="Annuler le chrono">✕</button>';
+        html += '  </div>';
+        html += '</div>';
+      }
+
+      html += '<main class="content-wrap">';
+
+      if (!state.demoBannerDismissed) {
+        html += '<div class="demo-banner no-print">';
+        html += '  <div class="demo-banner-text">📋 <strong>Données d’exemple chargées</strong> pour découvrir l’application.</div>';
+        html += '  <div class="demo-banner-actions">';
+        html += '    <button type="button" class="btn btn-sm btn-primary" data-action="open-blank-modal">Démarrer un chantier vierge</button>';
+        html += '    <button type="button" class="btn btn-sm" data-action="dismiss-demo">Garder l’exemple</button>';
+        html += '  </div>';
+        html += '</div>';
+      }
+
+      if (ui.tab === 'dashboard') html += renderDashboard();
+      else if (ui.tab === 'rooms') html += renderRoomsView();
+      else if (ui.tab === 'postes') html += renderPostesView();
+      else if (ui.tab === 'journal') html += renderJournalView();
+      else if (ui.tab === 'settings') html += renderSettingsView();
+
+      html += '</main>';
+      html += '</div>';
+
+      html += '<nav class="bottom-nav mobile-only no-print" aria-label="Navigation mobile">';
+      navItems.forEach(item => {
+        html += '<button type="button" class="bottom-nav-btn' + (ui.tab === item.id ? ' active' : '') + '" data-action="nav" data-tab="' + item.id + '">';
+        html += iconSvg(item.icon);
+        html += '<span>' + escapeHtml(item.short) + '</span>';
+        html += '</button>';
+      });
+      html += '</nav>';
+
+      app.innerHTML = html;
+      renderModal();
+      ensureTimerTick();
+    }
+
+    function themeLabel() {
+      if (state.userTheme === 'light') return 'Clair';
+      if (state.userTheme === 'dark') return 'Sombre';
+      return 'Auto';
+    }
+
+    /* ------------------------------------------------------------
+       VIEW 1 : DASHBOARD + BLOC "AUJOURD'HUI"
+       ------------------------------------------------------------ */
+    function renderDashboard() {
+      const s = computeStats(state.tasks);
+      const days8h = (s.spentMin / 480).toFixed(1).replace('.', ',');
+      const budgetTarget = num(state.project.budgetTarget, 0);
+      const todayMin = getTodayMinutes();
+      const doingTasks = state.tasks.filter(t => t.status === 'doing');
+
+      let html = '';
+
+      // Bloc Aujourd'hui sur le chantier (accès quotidien 1-tap iPhone)
+      html += '<section class="card today-card">';
+      html += '  <div class="card-header">';
+      html += '    <div>';
+      html += '      <h2 class="card-title">☀️ Aujourd’hui sur le chantier</h2>';
+      html += '      <div style="font-size:13px;color:var(--ui-muted);margin-top:2px">Temps saisi aujourd’hui : <strong>' + escapeHtml(formatMinutes(todayMin)) + '</strong></div>';
+      html += '    </div>';
+      html += '    <div style="display:flex;gap:6px;flex-wrap:wrap">';
+      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-time-modal">⏱️ + Temps</button>';
+      html += '      <button type="button" class="btn btn-sm" data-action="open-expense-modal">💶 + Achat</button>';
+      html += '      <button type="button" class="btn btn-sm" data-action="open-task-modal">+ Tâche</button>';
+      html += '    </div>';
+      html += '  </div>';
+      if (!doingTasks.length) {
+        html += '  <div style="font-size:13px;color:var(--ui-muted)">Aucune tâche marquée « En cours » pour l’instant. Passez une tâche en cours depuis l’onglet Pièces !</div>';
+      } else {
+        html += '  <div class="task-list">';
+        doingTasks.slice(0, 4).forEach(t => {
+          const r = getRoomById(t.roomId);
+          const isRunning = state.activeTimer && state.activeTimer.taskId === t.id;
+          html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:var(--ui-card);border:1px solid var(--ui-border);flex-wrap:wrap">';
+          html += '  <div style="min-width:160px;flex:1;cursor:pointer" data-action="edit-task" data-id="' + escapeHtml(t.id) + '">';
+          html += '    <div style="font-weight:700;font-size:14px">' + escapeHtml(t.title) + '</div>';
+          html += '    <div style="font-size:12px;color:var(--ui-muted)">' + escapeHtml(r ? (r.icon || '') + ' ' + r.name : '—') + ' · ⏱️ ' + escapeHtml(formatMinutes(getTaskMinutes(t))) + '</div>';
+          html += '  </div>';
+          html += '  <div style="display:flex;gap:6px;flex-wrap:wrap">';
+          html += '    <button type="button" class="btn btn-sm ' + (isRunning ? 'btn-danger' : 'btn-primary') + '" data-action="toggle-timer" data-id="' + escapeHtml(t.id) + '">' + (isRunning ? '⏹ Stop' : '▶ Chrono') + '</button>';
+          html += '    <button type="button" class="btn btn-sm" data-action="quick-time" data-id="' + escapeHtml(t.id) + '" data-mins="30">+30m</button>';
+          html += '    <button type="button" class="btn btn-sm btn-success" data-action="toggle-task-done" data-id="' + escapeHtml(t.id) + '">✓ Fait</button>';
+          html += '  </div>';
+          html += '</div>';
+        });
+        html += '  </div>';
+      }
+      html += '</section>';
+
+      // 4 KPIs
+      html += '<section class="kpi-grid">';
+      html += '  <div class="kpi-card"><div class="kpi-label">Avancement global</div><div class="kpi-value">' + s.pct + '%</div><div class="progress-track"><div class="progress-fill" style="width:' + s.pct + '%"></div></div><div class="kpi-sub tabular">' + s.done + ' faites sur ' + s.total + ' tâches</div></div>';
+      html += '  <div class="kpi-card"><div class="kpi-label">Temps total passé</div><div class="kpi-value">' + escapeHtml(formatMinutes(s.spentMin)) + '</div><div class="kpi-sub tabular">≈ ' + days8h + ' j (8h) · Est. ' + escapeHtml(formatMinutes(s.estMin)) + '</div></div>';
+      html += '  <div class="kpi-card"><div class="kpi-label">Dépenses engagées</div><div class="kpi-value">' + escapeHtml(formatEuro(s.actCost)) + '</div><div class="kpi-sub tabular">Estimé : ' + escapeHtml(formatEuro(s.estCost)) + (budgetTarget > 0 ? ' · Cible : ' + escapeHtml(formatEuro(budgetTarget)) : '') + '</div></div>';
+      html += '  <div class="kpi-card"><div class="kpi-label">Chantier en direct</div><div class="kpi-value">' + s.doing + ' <span style="font-size:13px;font-weight:600;color:var(--ui-muted)">en cours</span></div><div class="kpi-sub tabular">' + s.waiting + ' en attente · ' + s.todo + ' à faire</div></div>';
+      html += '</section>';
+
+      // Avancement par pièce
+      html += '<section class="card">';
+      html += '  <div class="card-header"><h2 class="card-title">🏠 Avancement pièce par pièce</h2><button type="button" class="btn btn-sm" data-action="open-room-modal">+ Pièce</button></div>';
+      if (!state.rooms.length) {
+        html += '<div style="color:var(--ui-muted)">Aucune pièce créée.</div>';
+      } else {
+        html += '<div class="rooms-grid">';
+        state.rooms.slice().sort((a, b) => (a.order || 0) - (b.order || 0)).forEach(room => {
+          const rs = computeStats(state.tasks.filter(t => t.roomId === room.id));
+          html += '<button type="button" class="card" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px" data-action="goto-room" data-id="' + escapeHtml(room.id) + '">';
+          html += '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-weight:700;font-size:15px">' + escapeHtml(room.icon || '🏠') + ' ' + escapeHtml(room.name) + '</div><span class="badge tabular">' + rs.pct + '%</span></div>';
+          html += '  <div class="progress-track"><div class="progress-fill" style="width:' + rs.pct + '%"></div></div>';
+          html += '  <div class="task-stats"><span>' + rs.done + '/' + rs.total + ' faites</span><span>⏱️ ' + escapeHtml(formatMinutes(rs.spentMin)) + '</span><span>💶 ' + escapeHtml(formatEuro(rs.actCost)) + '</span></div>';
+          html += '</button>';
+        });
+        html += '</div>';
+      }
+      html += '</section>';
+
+      // Avancement par poste
+      html += '<section class="card">';
+      html += '  <div class="card-header"><h2 class="card-title">🛠️ Ensemble des postes réalisés</h2><button type="button" class="btn btn-sm" data-action="nav" data-tab="postes">Voir tous →</button></div>';
+      const activePostes = state.postes.filter(p => state.tasks.some(t => t.posteId === p.id));
+      const postesToShow = activePostes.length ? activePostes : state.postes.slice(0, 6);
+      postesToShow.forEach(p => {
+        const ps = computeStats(state.tasks.filter(t => t.posteId === p.id));
+        html += '<div class="poste-bar-row">';
+        html += '  <div class="poste-bar-top">';
+        html += '    <div style="font-weight:600;display:flex;align-items:center;gap:8px"><span class="badge-dot" style="background:' + escapeHtml(p.color) + '"></span>' + escapeHtml(p.icon || '') + ' ' + escapeHtml(p.name) + '</div>';
+        html += '    <div class="task-stats"><span>' + ps.done + '/' + ps.total + ' (' + ps.pct + '%)</span><span>⏱️ ' + escapeHtml(formatMinutes(ps.spentMin)) + '</span><span>💶 ' + escapeHtml(formatEuro(ps.actCost)) + '</span></div>';
+        html += '  </div>';
+        html += '  <div class="progress-track"><div class="progress-fill" style="width:' + ps.pct + '%;background:' + escapeHtml(p.color) + '"></div></div>';
+        html += '</div>';
+      });
+      html += '</section>';
+
+      const activeTasks = state.tasks.filter(t => t.status === 'doing' || t.status === 'waiting' || (t.status === 'todo' && t.priority === 'urgent')).slice(0, 6);
+      const doneTasks = state.tasks.filter(t => t.status === 'done').sort((a, b) => (b.completedDate || '').localeCompare(a.completedDate || '')).slice(0, 6);
+
+      html += '<div class="grid-2">';
+      html += '  <section class="card"><div class="card-header"><h2 class="card-title">🔥 Priorités & en attente</h2></div>';
+      html += activeTasks.length ? ('<div class="task-list">' + activeTasks.map(renderMiniTaskRow).join('') + '</div>') : '<div style="color:var(--ui-muted)">Aucune tâche urgente ou en cours.</div>';
+      html += '  </section>';
+      html += '  <section class="card"><div class="card-header"><h2 class="card-title">✅ Derniers travaux réalisés</h2></div>';
+      html += doneTasks.length ? ('<div class="task-list">' + doneTasks.map(renderMiniTaskRow).join('') + '</div>') : '<div style="color:var(--ui-muted)">Aucun travail terminé pour le moment.</div>';
+      html += '  </section>';
+      html += '</div>';
+
+      return html;
+    }
+
+    function renderMiniTaskRow(t) {
+      const r = getRoomById(t.roomId);
+      const p = getPosteById(t.posteId);
+      const st = getStatusMeta(t.status);
+      const mins = getTaskMinutes(t);
+      return (
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--ui-alt);cursor:pointer" data-action="edit-task" data-id="' + escapeHtml(t.id) + '">' +
+          '<div style="min-width:0;flex:1">' +
+            '<div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(t.title) + '</div>' +
+            '<div style="font-size:12px;color:var(--ui-muted);display:flex;gap:8px;flex-wrap:wrap">' +
+              '<span>' + escapeHtml(r ? r.name : '—') + '</span><span>· ' + escapeHtml(p ? p.name : '—') + '</span>' +
+              (mins ? '<span>· ⏱️ ' + escapeHtml(formatMinutes(mins)) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<span class="badge ' + st.cls + '">' + escapeHtml(st.label) + '</span>' +
+        '</div>'
+      );
+    }
+
+    /* ------------------------------------------------------------
+       VIEW 2 : PIECE PAR PIECE
+       ------------------------------------------------------------ */
+    function renderRoomsView() {
+      const sortedRooms = state.rooms.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+      if (ui.selectedRoomId !== 'all' && !getRoomById(ui.selectedRoomId)) ui.selectedRoomId = 'all';
+
+      const currentRoom = ui.selectedRoomId === 'all' ? null : getRoomById(ui.selectedRoomId);
+      const roomScopeTasks = currentRoom ? state.tasks.filter(t => t.roomId === currentRoom.id) : state.tasks;
+      const roomStats = computeStats(roomScopeTasks);
+      const filteredTasks = getFilteredTasks();
+      const activeFiltersCount = (ui.search.trim() ? 1 : 0) + (ui.filterPoste !== 'all' ? 1 : 0) + (ui.filterStatus !== 'all' ? 1 : 0) + (ui.filterPriority !== 'all' ? 1 : 0) + (ui.filterAssignee !== 'all' ? 1 : 0);
+
+      let html = '';
+
+      // Ruban horizontal des pièces
+      html += '<div class="room-pills-bar" role="tablist" aria-label="Sélectionner une pièce">';
+      const allStats = computeStats(state.tasks);
+      html += '<button type="button" class="room-pill' + (ui.selectedRoomId === 'all' ? ' active' : '') + '" data-action="select-room" data-id="all"><span>🏠 Toutes</span><span class="room-pill-pct">' + allStats.pct + '%</span></button>';
+      sortedRooms.forEach(room => {
+        const rs = computeStats(state.tasks.filter(t => t.roomId === room.id));
+        html += '<button type="button" class="room-pill' + (ui.selectedRoomId === room.id ? ' active' : '') + '" data-action="select-room" data-id="' + escapeHtml(room.id) + '"><span>' + escapeHtml(room.icon || '🏠') + ' ' + escapeHtml(room.name) + '</span><span class="room-pill-pct">' + rs.done + '/' + rs.total + '</span></button>';
+      });
+      html += '<button type="button" class="room-pill" data-action="open-room-modal">+ Pièce</button>';
+      html += '</div>';
+
+      // Synthèse pièce
+      html += '<section class="card">';
+      html += '  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">';
+      html += '    <div style="min-width:0;flex:1">';
+      if (currentRoom) {
+        html += '      <div style="font-size:18px;font-weight:800">' + escapeHtml(currentRoom.icon || '🏠') + ' ' + escapeHtml(currentRoom.name) + '</div>';
+        html += '      <div style="font-size:12px;color:var(--ui-muted);margin-top:2px">' + escapeHtml(currentRoom.floor || 'Niveau non précisé') + (currentRoom.area ? ' · ' + escapeHtml(currentRoom.area) + ' m²' : '') + (currentRoom.notes ? ' · ' + escapeHtml(currentRoom.notes) : '') + '</div>';
+      } else {
+        html += '      <div style="font-size:18px;font-weight:800">Toutes les pièces</div>';
+        html += '      <div style="font-size:12px;color:var(--ui-muted);margin-top:2px">' + sortedRooms.length + ' pièces · Vue consolidée de tous les travaux</div>';
+      }
+      html += '    </div>';
+      html += '    <div style="display:flex;gap:6px;flex-wrap:wrap">';
+      if (currentRoom) {
+        html += '      <button type="button" class="btn btn-sm" data-action="open-room-modal" data-id="' + escapeHtml(currentRoom.id) + '">✏️ Pièce</button>';
+      }
+      html += '      <button type="button" class="btn btn-sm" data-action="open-pack-modal">⚡ Pack type</button>';
+      html += '      <button type="button" class="btn btn-sm btn-primary" data-action="open-task-modal">+ Tâche</button>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">';
+      html += '    <div class="progress-track"><div class="progress-fill" style="width:' + roomStats.pct + '%"></div></div>';
+      html += '    <div class="task-stats"><span><strong>' + roomStats.pct + '%</strong> (' + roomStats.done + '/' + roomStats.total + ' faites)</span><span>⏱️ Passé : <strong>' + escapeHtml(formatMinutes(roomStats.spentMin)) + '</strong> / Est. ' + escapeHtml(formatMinutes(roomStats.estMin)) + '</span><span>💶 Réel : <strong>' + escapeHtml(formatEuro(roomStats.actCost)) + '</strong> / Est. ' + escapeHtml(formatEuro(roomStats.estCost)) + '</span></div>';
+      html += '  </div>';
+      html += '</section>';
+
+      // Ajout rapide inline (avec mémoire du dernier poste)
+      const defaultQuickPoste = ui.lastPosteId && getPosteById(ui.lastPosteId) ? ui.lastPosteId : (state.postes[0] ? state.postes[0].id : '');
+      html += '<section class="card no-print">';
+      html += '  <form class="quick-add" data-action="quick-add-form">';
+      html += '    <input type="text" class="qa-title" name="title" placeholder="Ajout rapide (ou dictée vocale iPhone)..." required>';
+      if (!currentRoom) {
+        const defR = ui.lastRoomId && getRoomById(ui.lastRoomId) ? ui.lastRoomId : (sortedRooms[0] ? sortedRooms[0].id : '');
+        html += '  <select class="qa-room" name="roomId" aria-label="Pièce">';
+        sortedRooms.forEach(r => { html += '<option value="' + escapeHtml(r.id) + '"' + (r.id === defR ? ' selected' : '') + '>' + escapeHtml(r.icon || '') + ' ' + escapeHtml(r.name) + '</option>'; });
+        html += '  </select>';
+      } else {
+        html += '  <input type="hidden" name="roomId" value="' + escapeHtml(currentRoom.id) + '">';
+      }
+      html += '    <select class="qa-poste" name="posteId" aria-label="Poste">';
+      state.postes.forEach(p => { html += '<option value="' + escapeHtml(p.id) + '"' + (p.id === defaultQuickPoste ? ' selected' : '') + '>' + escapeHtml(p.icon || '') + ' ' + escapeHtml(p.name) + '</option>'; });
+      html += '    </select>';
+      html += '    <input type="number" class="qa-hours" name="estimatedHours" step="0.5" min="0" placeholder="Heures">';
+      html += '    <button type="submit" class="btn btn-primary">+ Ajouter</button>';
+      html += '  </form>';
+      html += '</section>';
+
+      // Barre Filtres + Vue
+      html += '<section class="card no-print" style="padding:10px 12px">';
+      html += '  <div class="filters-row">';
+      html += '    <div style="display:flex;gap:8px;align-items:center">';
+      html += '      <button type="button" class="btn btn-sm" data-action="toggle-filters">🔍 Filtres' + (activeFiltersCount ? ' (' + activeFiltersCount + ')' : '') + '</button>';
+      if (activeFiltersCount) html += '<button type="button" class="btn btn-sm btn-ghost" data-action="reset-filters">Réinitialiser</button>';
+      html += '    </div>';
+      html += '    <div class="view-switch" role="group" aria-label="Mode d’affichage">';
+      html += '      <button type="button" class="' + (ui.roomViewMode === 'list' ? 'active' : '') + '" data-action="set-room-view" data-mode="list">Liste</button>';
+      html += '      <button type="button" class="' + (ui.roomViewMode === 'kanban' ? 'active' : '') + '" data-action="set-room-view" data-mode="kanban">Kanban</button>';
+      html += '      <button type="button" class="' + (ui.roomViewMode === 'table' ? 'active' : '') + '" data-action="set-room-view" data-mode="table">Tableau</button>';
+      html += '    </div>';
+      html += '  </div>';
+
+      if (ui.filtersOpen) {
+        html += '<div class="filters-panel">';
+        html += '  <input type="search" placeholder="Mot-clé..." value="' + escapeHtml(ui.search) + '" data-action="search-input">';
+        html += '  <select data-action="filter-change" data-key="filterPoste"><option value="all">Tous les postes</option>';
+        state.postes.forEach(p => { html += '<option value="' + escapeHtml(p.id) + '"' + (ui.filterPoste === p.id ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>'; });
+        html += '  </select>';
+        html += '  <select data-action="filter-change" data-key="filterStatus"><option value="all">Tous les statuts</option>';
+        [['todo', 'À faire'], ['doing', 'En cours'], ['waiting', 'En attente'], ['done', 'Fait']].forEach(([k, lbl]) => {
+          html += '<option value="' + k + '"' + (ui.filterStatus === k ? ' selected' : '') + '>' + lbl + '</option>';
+        });
+        html += '  </select>';
+        html += '  <select data-action="filter-change" data-key="filterAssignee"><option value="all">Tous intervenants</option>';
+        ['Moi', 'Aide / Famille', 'Artisan'].forEach(w => { html += '<option value="' + w + '"' + (ui.filterAssignee === w ? ' selected' : '') + '>' + w + '</option>'; });
+        html += '  </select>';
+        html += '</div>';
+      }
+      html += '</section>';
+
+      if (!filteredTasks.length) {
+        html += '<div class="card" style="text-align:center;padding:28px 16px;color:var(--ui-muted)">';
+        html += '  <div style="font-size:15px;font-weight:600;margin-bottom:8px">Aucune tâche à afficher ici</div>';
+        html += '  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">';
+        html += '    <button type="button" class="btn btn-primary" data-action="open-task-modal">+ Créer une tâche</button>';
+        html += '    <button type="button" class="btn" data-action="open-pack-modal">⚡ Pack de tâches type</button>';
+        html += '  </div>';
+        html += '</div>';
+        return html;
+      }
+
+      if (ui.roomViewMode === 'kanban') html += renderKanban(filteredTasks);
+      else if (ui.roomViewMode === 'table') html += renderTasksTable(filteredTasks);
+      else {
+        const groups = [
+          { key: 'doing', title: '🔨 En cours' },
+          { key: 'todo', title: '📝 À faire' },
+          { key: 'waiting', title: '⏳ En attente' },
+          { key: 'done', title: '✅ Fait' }
+        ];
+        groups.forEach(g => {
+          const list = filteredTasks.filter(t => t.status === g.key);
+          if (!list.length) return;
+          html += '<div>';
+          html += '  <div class="task-group-title"><span>' + g.title + '</span><span class="tabular">' + list.length + '</span></div>';
+          html += '  <div class="task-list">' + list.map(t => renderTaskCard(t, currentRoom === null)).join('') + '</div>';
+          html += '</div>';
+        });
+      }
+      return html;
+    }
+
+    function renderTaskCard(t, showRoomBadge) {
+      const poste = getPosteById(t.posteId);
+      const room = getRoomById(t.roomId);
+      const st = getStatusMeta(t.status);
+      const pr = getPriorityMeta(t.priority);
+      const mins = getTaskMinutes(t);
+      const estMin = Math.round(num(t.estimatedHours, 0) * 60);
+      const subTotal = (t.subtasks || []).length;
+      const subDone = (t.subtasks || []).filter(s => s.done).length;
+      const isRunning = state.activeTimer && state.activeTimer.taskId === t.id;
+      const borderCol = poste ? poste.color : 'var(--ui-border)';
+
+      let html = '<article class="task-card' + (t.status === 'done' ? ' is-done' : '') + '" style="border-left-color:' + escapeHtml(borderCol) + '">';
+      html += '  <div class="task-card-top">';
+      html += '    <button type="button" class="task-check-btn' + (t.status === 'done' ? ' checked' : '') + '" data-action="toggle-task-done" data-id="' + escapeHtml(t.id) + '" aria-label="Marquer comme fait"><span class="task-check-box">' + (t.status === 'done' ? '✓' : '') + '</span></button>';
+      html += '    <div class="task-main">';
+      html += '      <h3 class="task-title">' + escapeHtml(t.title) + '</h3>';
+      html += '      <div class="task-meta">';
+      if (showRoomBadge && room) html += '<span class="badge">' + escapeHtml(room.icon || '🏠') + ' ' + escapeHtml(room.name) + '</span>';
+      if (poste) html += '<span class="badge"><span class="badge-dot" style="background:' + escapeHtml(poste.color) + '"></span>' + escapeHtml(poste.name) + '</span>';
+      html += '        <button type="button" class="badge badge-btn ' + st.cls + '" data-action="cycle-status" data-id="' + escapeHtml(t.id) + '" title="Changer le statut en 1 tap">' + escapeHtml(st.icon + ' ' + st.label) + ' ↻</button>';
+      if (t.priority === 'urgent' || t.priority === 'high') html += '<span class="badge ' + pr.cls + '">' + escapeHtml(pr.label) + '</span>';
+      if (t.assignee !== 'Moi') html += '<span class="badge">👤 ' + escapeHtml(t.assigneeName || t.assignee) + '</span>';
+      if (!t.materialsReady && t.status !== 'done') html += '<span class="badge prio-high">📦 Matériel manquant</span>';
+      html += '      </div>';
+      html += '    </div>';
+      html += '  </div>';
+
+      html += '  <div class="task-stats">';
+      html += '    <span>⏱️ ' + escapeHtml(formatMinutes(mins)) + (estMin > 0 ? ' / ' + escapeHtml(formatMinutes(estMin)) : '') + '</span>';
+      if (num(t.actualCost, 0) > 0 || num(t.estimatedCost, 0) > 0) {
+        html += '  <span>💶 ' + escapeHtml(formatEuro(t.actualCost)) + (num(t.estimatedCost, 0) > 0 ? ' / ' + escapeHtml(formatEuro(t.estimatedCost)) : '') + '</span>';
+      }
+      if (subTotal > 0) html += '<span>☑️ ' + subDone + '/' + subTotal + ' étapes</span>';
+      if ((t.photos || []).length > 0) html += '<span>📷 ' + t.photos.length + '</span>';
+      if (t.completedDate) html += '<span>Fait le ' + escapeHtml(formatDateFR(t.completedDate)) + '</span>';
+      html += '  </div>';
+
+      html += '  <div class="task-actions no-print">';
+      html += '    <button type="button" class="btn btn-sm ' + (isRunning ? 'btn-danger' : 'btn-primary') + '" data-action="toggle-timer" data-id="' + escapeHtml(t.id) + '">' + (isRunning ? '⏹ Stop' : '▶ Chrono') + '</button>';
+      html += '    <button type="button" class="btn btn-sm" data-action="quick-time" data-id="' + escapeHtml(t.id) + '" data-mins="30">+30m</button>';
+      html += '    <button type="button" class="btn btn-sm" data-action="open-time-modal" data-id="' + escapeHtml(t.id) + '">+ Temps</button>';
+      html += '    <button type="button" class="btn btn-sm" data-action="open-expense-modal" data-id="' + escapeHtml(t.id) + '">💶</button>';
+      html += '    <button type="button" class="btn btn-sm" style="margin-left:auto" data-action="edit-task" data-id="' + escapeHtml(t.id) + '">✏️ Détails</button>';
+      html += '  </div>';
+      html += '</article>';
+      return html;
+    }
+
+    function renderKanban(tasks) {
+      const cols = [
+        { key: 'todo', title: '📝 À faire' },
+        { key: 'doing', title: '🔨 En cours' },
+        { key: 'waiting', title: '⏳ En attente' },
+        { key: 'done', title: '✅ Fait' }
+      ];
+      let html = '<div class="kanban-board">';
+      cols.forEach(col => {
+        const list = tasks.filter(t => t.status === col.key);
+        html += '<div class="kanban-col">';
+        html += '  <div class="kanban-col-head"><span>' + col.title + '</span><span class="badge tabular">' + list.length + '</span></div>';
+        if (!list.length) html += '<div style="font-size:12px;color:var(--ui-muted);padding:10px 4px">Aucune tâche</div>';
+        list.forEach(t => {
+          const r = getRoomById(t.roomId);
+          const p = getPosteById(t.posteId);
+          html += '<div class="card" style="padding:10px;display:flex;flex-direction:column;gap:8px">';
+          html += '  <div style="font-weight:700;font-size:14px;cursor:pointer" data-action="edit-task" data-id="' + escapeHtml(t.id) + '">' + escapeHtml(t.title) + '</div>';
+          html += '  <div class="task-meta">';
+          if (r) html += '<span class="badge">' + escapeHtml(r.icon || '') + ' ' + escapeHtml(r.name) + '</span>';
+          if (p) html += '<span class="badge"><span class="badge-dot" style="background:' + escapeHtml(p.color) + '"></span>' + escapeHtml(p.name) + '</span>';
+          html += '  </div>';
+          html += '  <div class="task-stats"><span>⏱️ ' + escapeHtml(formatMinutes(getTaskMinutes(t))) + '</span><span>💶 ' + escapeHtml(formatEuro(t.actualCost)) + '</span></div>';
+          html += '  <select aria-label="Changer statut" data-action="change-status" data-id="' + escapeHtml(t.id) + '" style="min-height:36px;padding:4px 8px;font-size:13px">';
+          cols.forEach(c => { html += '<option value="' + c.key + '"' + (t.status === c.key ? ' selected' : '') + '>' + c.title + '</option>'; });
+          html += '  </select>';
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function renderTasksTable(tasks) {
+      let html = '<section class="card table-wrap"><table class="data-table"><thead><tr><th>Tâche</th><th>Pièce</th><th>Poste</th><th>Statut</th><th>Passé / Est.</th><th>Coût réel</th><th></th></tr></thead><tbody>';
+      tasks.forEach(t => {
+        const r = getRoomById(t.roomId);
+        const p = getPosteById(t.posteId);
+        const st = getStatusMeta(t.status);
+        html += '<tr>';
+        html += '  <td><strong>' + escapeHtml(t.title) + '</strong></td>';
+        html += '  <td>' + escapeHtml(r ? r.name : '—') + '</td>';
+        html += '  <td>' + (p ? '<span class="badge"><span class="badge-dot" style="background:' + escapeHtml(p.color) + '"></span>' + escapeHtml(p.name) + '</span>' : '—') + '</td>';
+        html += '  <td><span class="badge ' + st.cls + '">' + escapeHtml(st.label) + '</span></td>';
+        html += '  <td class="tabular">' + escapeHtml(formatMinutes(getTaskMinutes(t))) + ' / ' + escapeHtml(formatHoursDec(t.estimatedHours)) + '</td>';
+        html += '  <td class="tabular">' + escapeHtml(formatEuro(t.actualCost)) + '</td>';
+        html += '  <td><button type="button" class="btn btn-sm" data-action="edit-task" data-id="' + escapeHtml(t.id) + '">Modifier</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></section>';
+      return html;
+    }
+
+    /* ------------------------------------------------------------
+       VIEW 3 : POSTES DE TRAVAUX
+       ------------------------------------------------------------ */
+    function renderPostesView() {
+      let html = '<section class="card">';
+      html += '  <div class="card-header"><div><h2 class="card-title">Corps d’état & Postes réalisés</h2><div style="font-size:12px;color:var(--ui-muted)">Touchez un poste pour voir le détail des tâches pièce par pièce.</div></div><button type="button" class="btn btn-primary btn-sm" data-action="open-poste-modal">+ Ajouter un poste</button></div>';
+
+      state.postes.forEach(p => {
+        const pTasks = state.tasks.filter(t => t.posteId === p.id);
+        const ps = computeStats(pTasks);
+        const isExpanded = ui.selectedPosteExpandId === p.id;
+        html += '<div class="poste-bar-row">';
+        html += '  <div class="poste-bar-top">';
+        html += '    <button type="button" class="btn btn-ghost" style="padding:4px 8px;min-height:44px;justify-content:flex-start;flex:1;min-width:200px;text-align:left" data-action="toggle-poste-expand" data-id="' + escapeHtml(p.id) + '">';
+        html += '      <span class="badge-dot" style="background:' + escapeHtml(p.color) + ';width:12px;height:12px"></span>';
+        html += '      <span style="font-weight:700">' + escapeHtml(p.icon || '') + ' ' + escapeHtml(p.name) + '</span>';
+        html += '      <span style="margin-left:auto;color:var(--ui-muted);font-size:12px">' + (isExpanded ? '▲ Masquer' : '▼ Détail') + '</span>';
+        html += '    </button>';
+        html += '    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="task-stats"><span>' + ps.done + '/' + ps.total + ' (' + ps.pct + '%)</span><span>⏱️ ' + escapeHtml(formatMinutes(ps.spentMin)) + '</span><span>💶 ' + escapeHtml(formatEuro(ps.actCost)) + '</span></div><button type="button" class="btn btn-sm" data-action="open-poste-modal" data-id="' + escapeHtml(p.id) + '" title="Modifier">✏️</button></div>';
+        html += '  </div>';
+        html += '  <div class="progress-track"><div class="progress-fill" style="width:' + ps.pct + '%;background:' + escapeHtml(p.color) + '"></div></div>';
+        if (isExpanded) {
+          html += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--ui-alt);display:flex;flex-direction:column;gap:8px">';
+          html += pTasks.length ? pTasks.map(t => renderTaskCard(t, true)).join('') : '<div style="font-size:13px;color:var(--ui-muted)">Aucune tâche sur ce poste.</div>';
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</section>';
+      return html;
+    }
+
+    /* ------------------------------------------------------------
+       VIEW 4 : JOURNAL & TEMPS
+       ------------------------------------------------------------ */
+    function renderJournalView() {
+      const allLogs = [];
+      state.tasks.forEach(t => {
+        (t.timeLogs || []).forEach(log => {
+          allLogs.push({
+            id: log.id, taskId: t.id, taskTitle: t.title, roomId: t.roomId, posteId: t.posteId,
+            date: log.date || TODAY(), minutes: num(log.minutes, 0), who: log.who || t.assignee || 'Moi', note: log.note || ''
+          });
+        });
+      });
+
+      const filteredLogs = allLogs.filter(item => {
+        if (ui.journalRoom !== 'all' && item.roomId !== ui.journalRoom) return false;
+        if (ui.journalPoste !== 'all' && item.posteId !== ui.journalPoste) return false;
+        if (ui.journalAssignee !== 'all' && item.who !== ui.journalAssignee) return false;
+        return true;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const totalMin = filteredLogs.reduce((s, x) => s + x.minutes, 0);
+      const avgMin = filteredLogs.length ? Math.round(totalMin / filteredLogs.length) : 0;
+
+      const days7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const iso = dt.toISOString().slice(0, 10);
+        const label = dt.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 3);
+        const mins = filteredLogs.filter(l => l.date === iso).reduce((s, l) => s + l.minutes, 0);
+        days7.push({ iso, label, mins });
+      }
+      const maxDayMin = Math.max(60, ...days7.map(d => d.mins));
+
+      let html = '<section class="card">';
+      html += '  <div class="card-header"><div><h2 class="card-title">⏱️ Synthèse du temps passé</h2><div style="font-size:12px;color:var(--ui-muted)">' + filteredLogs.length + ' sessions · Total ' + escapeHtml(formatMinutes(totalMin)) + ' · Moyenne ' + escapeHtml(formatMinutes(avgMin)) + '/session</div></div><button type="button" class="btn btn-primary btn-sm" data-action="open-time-modal">+ Enregistrer du temps</button></div>';
+      html += '  <div style="width:100%;overflow-x:auto"><svg class="chart-svg" viewBox="0 0 420 140" role="img" aria-label="Heures sur 7 jours">';
+      days7.forEach((d, idx) => {
+        const x = 18 + idx * 56;
+        const barH = Math.round((d.mins / maxDayMin) * 76);
+        const y = 104 - barH;
+        const hrsTxt = d.mins > 0 ? formatMinutes(d.mins) : '';
+        html += '<rect x="' + x + '" y="' + y + '" width="36" height="' + Math.max(4, barH) + '" rx="6" fill="' + (d.mins > 0 ? 'var(--ui-primary)' : 'var(--ui-alt)') + '"></rect>';
+        if (hrsTxt) html += '<text x="' + (x + 18) + '" y="' + Math.max(14, y - 6) + '" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ui-fg)">' + escapeHtml(hrsTxt) + '</text>';
+        html += '<text x="' + (x + 18) + '" y="128" text-anchor="middle" font-size="12" fill="var(--ui-muted)">' + escapeHtml(d.label) + '</text>';
+      });
+      html += '  </svg></div>';
+      html += '</section>';
+
+      html += '<section class="card no-print"><div class="filters-panel" style="border-top:none;margin-top:0;padding-top:0">';
+      html += '  <select data-action="journal-filter" data-key="journalRoom"><option value="all">Toutes les pièces</option>';
+      state.rooms.forEach(r => { html += '<option value="' + escapeHtml(r.id) + '"' + (ui.journalRoom === r.id ? ' selected' : '') + '>' + escapeHtml(r.name) + '</option>'; });
+      html += '  </select>';
+      html += '  <select data-action="journal-filter" data-key="journalPoste"><option value="all">Tous les postes</option>';
+      state.postes.forEach(p => { html += '<option value="' + escapeHtml(p.id) + '"' + (ui.journalPoste === p.id ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>'; });
+      html += '  </select>';
+      html += '  <select data-action="journal-filter" data-key="journalAssignee"><option value="all">Tous intervenants</option>';
+      ['Moi', 'Aide / Famille', 'Artisan'].forEach(w => { html += '<option value="' + w + '"' + (ui.journalAssignee === w ? ' selected' : '') + '>' + w + '</option>'; });
+      html += '  </select>';
+      html += '</div></section>';
+
+      html += '<section class="card"><div class="card-header"><h2 class="card-title">📅 Historique des sessions</h2></div>';
+      if (!filteredLogs.length) {
+        html += '<div style="color:var(--ui-muted)">Aucune session de temps enregistrée.</div>';
+      } else {
+        const byDate = new Map();
+        filteredLogs.forEach(item => {
+          if (!byDate.has(item.date)) byDate.set(item.date, []);
+          byDate.get(item.date).push(item);
+        });
+        html += '<div style="display:flex;flex-direction:column;gap:16px">';
+        byDate.forEach((items, date) => {
+          const dayMin = items.reduce((s, x) => s + x.minutes, 0);
+          html += '<div class="timeline-day"><div class="timeline-date">' + escapeHtml(formatDateFR(date)) + ' — Total : ' + escapeHtml(formatMinutes(dayMin)) + '</div>';
+          items.forEach(item => {
+            const r = getRoomById(item.roomId);
+            const p = getPosteById(item.posteId);
+            html += '<div class="timeline-item">';
+            html += '  <div style="min-width:0;flex:1"><div style="font-weight:700;font-size:14px">' + escapeHtml(item.taskTitle) + '</div><div style="font-size:12px;color:var(--ui-muted);margin-top:2px">' + escapeHtml(r ? r.name : '—') + ' · ' + escapeHtml(p ? p.name : '—') + ' · 👤 ' + escapeHtml(item.who) + (item.note ? ' — ' + escapeHtml(item.note) : '') + '</div></div>';
+            html += '  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0"><span class="badge tabular" style="font-weight:700">' + escapeHtml(formatMinutes(item.minutes)) + '</span><button type="button" class="btn btn-sm btn-danger" data-action="delete-log" data-task-id="' + escapeHtml(item.taskId) + '" data-id="' + escapeHtml(item.id) + '" title="Supprimer">🗑️</button></div>';
+            html += '</div>';
+          });
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      html += '</section>';
+      return html;
+    }
+
+    /* ------------------------------------------------------------
+       VIEW 5 : PARAMÈTRES, SYNCHRO iPHONE <-> PC & EXPORTS
+       ------------------------------------------------------------ */
+    function renderSettingsView() {
+      const kb = getStorageUsageKB();
+      const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+      let html = '';
+
+      // Carte Synchronisation iPhone <-> PC (GitHub Gist privé)
+      html += '<section id="sync-card" class="card" style="border-color:var(--ui-primary)">';
+      html += '  <div class="card-header">';
+      html += '    <div><h2 class="card-title">☁️ Synchro iPhone ↔ PC (GitHub Gist privé)</h2><div style="font-size:12px;color:var(--ui-muted)">Vos données restent privées sur votre compte GitHub (Gist secret) et synchronisées automatiquement entre téléphone et ordinateur.</div></div>';
+      const pillInfo = getSyncPillInfo();
+      html += '    <span class="sync-pill ' + pillInfo.cls + '">' + escapeHtml(pillInfo.text) + '</span>';
+      html += '  </div>';
+
+      if (syncCfg.lastError) {
+        html += '<div style="padding:8px 10px;border-radius:10px;background:var(--st-error-soft);color:var(--ui-error);font-size:13px;margin-bottom:10px">⚠️ ' + escapeHtml(syncCfg.lastError) + '</div>';
+      }
+
+      if (!syncCfg.enabled) {
+        html += '  <div style="display:flex;flex-direction:column;gap:10px">';
+        html += '    <div><a class="btn btn-sm" href="https://github.com/settings/tokens/new?scopes=gist&description=Suivi+Travaux+Sync" target="_blank" rel="noopener noreferrer">🔑 1. Créer un token GitHub (scope gist uniquement)</a></div>';
+        html += '    <form class="form-grid form-grid-2" data-action="activate-sync-form">';
+        html += '      <div class="field"><label>2. Coller votre Token GitHub *</label><input type="password" name="token" value="' + escapeHtml(syncCfg.token) + '" placeholder="ghp_... ou github_pat_..." required autocomplete="off"></div>';
+        html += '      <div class="field"><label>ID du Gist (laisser vide = création/détection auto)</label><input type="text" name="gistId" value="' + escapeHtml(syncCfg.gistId) + '" placeholder="Optionnel"></div>';
+        html += '      <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn btn-primary">☁️ Activer la synchro</button></div>';
+        html += '    </form>';
+        html += '  </div>';
+      } else {
+        html += '  <div style="font-size:13px;color:var(--ui-muted);margin-bottom:12px">';
+        html += '    <div>Gist privé connecté : <code>' + escapeHtml(syncCfg.gistId) + '</code></div>';
+        html += '    <div>Dernière synchro : <strong>' + escapeHtml(formatDateTimeFR(syncCfg.lastSyncAt)) + '</strong>' + (syncCfg.dirty ? ' · Modifications locales en attente' : '') + '</div>';
+        html += '  </div>';
+        html += '  <div style="display:flex;flex-wrap:wrap;gap:8px">';
+        html += '    <button type="button" class="btn btn-primary" data-action="copy-pair-link">📱 Copier le lien d’appairage iPhone</button>';
+        if (canShare) {
+          html += '  <button type="button" class="btn" data-action="share-pair-link">📤 Partager le lien d’appairage</button>';
+        }
+        html += '    <button type="button" class="btn" data-action="sync-now">🔄 Synchroniser maintenant</button>';
+        html += '    <button type="button" class="btn" data-action="force-pull">⬇️ Charger depuis le cloud</button>';
+        html += '    <button type="button" class="btn" data-action="force-push">⬆️ Envoyer vers le cloud</button>';
+        html += '    <button type="button" class="btn btn-danger" data-action="disconnect-sync">🔌 Déconnecter</button>';
+        html += '  </div>';
+      }
+      html += '</section>';
+
+      // Infos du chantier
+      html += '<section class="card">';
+      html += '  <div class="card-header"><h2 class="card-title">🏗️ Informations du chantier</h2></div>';
+      html += '  <form class="form-grid form-grid-2" data-action="save-project">';
+      html += '    <div class="field"><label>Nom du chantier</label><input type="text" name="name" value="' + escapeHtml(state.project.name) + '" required></div>';
+      html += '    <div class="field"><label>Adresse</label><input type="text" name="address" value="' + escapeHtml(state.project.address) + '"></div>';
+      html += '    <div class="field"><label>Date de début</label><input type="date" name="startDate" value="' + escapeHtml(state.project.startDate) + '"></div>';
+      html += '    <div class="field"><label>Budget cible (€)</label><input type="number" name="budgetTarget" min="0" step="100" value="' + escapeHtml(state.project.budgetTarget) + '"></div>';
+      html += '    <div class="field" style="grid-column:1/-1"><label>Notes générales</label><textarea name="notes">' + escapeHtml(state.project.notes) + '</textarea></div>';
+      html += '    <div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn btn-primary">Enregistrer les infos</button></div>';
+      html += '  </form>';
+      html += '</section>';
+
+      // Sauvegardes, Exports & Rapport PDF
+      html += '<section class="card">';
+      html += '  <div class="card-header"><h2 class="card-title">💾 Sauvegardes, Exports & Rapport</h2></div>';
+      html += '  <p style="margin:0 0 12px;font-size:13px;color:var(--ui-muted)">Stockage local utilisé : ' + kb + ' Ko. L’export JSON ne contient jamais votre token GitHub.</p>';
+      html += '  <div style="display:flex;flex-wrap:wrap;gap:8px">';
+      if (canShare) {
+        html += '  <button type="button" class="btn btn-primary" data-action="share-json">📤 Partager la sauvegarde</button>';
+      }
+      html += '    <button type="button" class="btn" data-action="export-json">⬇️ Télécharger JSON</button>';
+      html += '    <label class="btn" style="cursor:pointer">⬆️ Importer JSON<input type="file" accept=".json,application/json" style="display:none" data-action="import-json"></label>';
+      html += '    <button type="button" class="btn" data-action="export-csv-tasks">📊 CSV Tâches (Excel)</button>';
+      html += '    <button type="button" class="btn" data-action="export-csv-logs">⏱️ CSV Temps (Excel)</button>';
+      html += '    <button type="button" class="btn" data-action="print-report">🖨️ Imprimer / PDF</button>';
+      html += '  </div>';
+      html += '</section>';
+
+      // Apparence & Réinitialisation
+      html += '<section class="card">';
+      html += '  <div class="card-header"><h2 class="card-title">⚙️ Préférences & Réinitialisation</h2></div>';
+      html += '  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">';
+      html += '    <button type="button" class="btn" data-action="cycle-theme">Thème : ' + escapeHtml(themeLabel()) + '</button>';
+      html += '    <button type="button" class="btn" data-action="open-blank-modal">🧹 Nouveau chantier vierge</button>';
+      html += '    <button type="button" class="btn btn-danger" data-action="reload-demo">🔄 Recharger l’exemple</button>';
+      html += '  </div>';
+      html += '</section>';
+
+      return html;
+    }
+
+    /* ------------------------------------------------------------
+       MODALS
+       ------------------------------------------------------------ */
+    function renderModal() {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
+      if (!ui.modal) { root.innerHTML = ''; return; }
+      const m = ui.modal;
+      let content = '';
+      if (m.type === 'task') content = renderTaskModal(m.task);
+      else if (m.type === 'room') content = renderRoomModal(m.room);
+      else if (m.type === 'poste') content = renderPosteModal(m.poste);
+      else if (m.type === 'time') content = renderQuickTimeModal(m);
+      else if (m.type === 'stop-timer') content = renderStopTimerModal(m);
+      else if (m.type === 'expense') content = renderExpenseModal(m);
+      else if (m.type === 'pack') content = renderPackModal();
+      else if (m.type === 'conflict') content = renderConflictModal(m);
+      else if (m.type === 'blank') content = renderBlankModal();
+      else if (m.type === 'photo') content = renderPhotoLightbox(m.src, m.title);
+      root.innerHTML = '<div class="modal-backdrop" data-action="close-modal-backdrop">' + content + '</div>';
+    }
+
+    function renderTaskModal(draft) {
+      const isEdit = Boolean(draft._isEdit);
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">' + (isEdit ? 'Modifier la tâche' : 'Nouvelle tâche (Express)') + '</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+      html += '    <form id="task-modal-form" class="form-grid form-grid-2" data-action="save-task-form">';
+      html += '      <div class="field" style="grid-column:1/-1"><label>Titre de la tâche *</label><input type="text" name="title" value="' + escapeHtml(draft.title) + '" required placeholder="Ex. Poser le carrelage du sol"></div>';
+      html += '      <div class="field"><label>Pièce</label><select name="roomId">';
+      state.rooms.forEach(r => { html += '<option value="' + escapeHtml(r.id) + '"' + (draft.roomId === r.id ? ' selected' : '') + '>' + escapeHtml(r.icon || '') + ' ' + escapeHtml(r.name) + '</option>'; });
+      html += '      </select></div>';
+      html += '      <div class="field"><label>Poste de travaux</label><select name="posteId">';
+      state.postes.forEach(p => { html += '<option value="' + escapeHtml(p.id) + '"' + (draft.posteId === p.id ? ' selected' : '') + '>' + escapeHtml(p.icon || '') + ' ' + escapeHtml(p.name) + '</option>'; });
+      html += '      </select></div>';
+      html += '      <div class="field"><label>Statut</label><select name="status">';
+      [['todo', '📝 À faire'], ['doing', '🔨 En cours'], ['waiting', '⏳ En attente'], ['done', '✅ Fait']].forEach(([k, lbl]) => {
+        html += '<option value="' + k + '"' + (draft.status === k ? ' selected' : '') + '>' + lbl + '</option>';
+      });
+      html += '      </select></div>';
+      html += '      <div class="field"><label>Temps estimé (h)</label><input type="number" name="estimatedHours" min="0" step="0.5" value="' + escapeHtml(draft.estimatedHours) + '"></div>';
+      html += '      <div class="field" style="grid-column:1/-1"><label>Coût réel engagé (€)</label><input type="number" name="actualCost" min="0" step="10" value="' + escapeHtml(draft.actualCost) + '"></div>';
+
+      // Accordéon Plus d'options
+      html += '      <details class="more-options" style="grid-column:1/-1"' + (isEdit && (draft.description || draft.assigneeName || draft.dueDate || !draft.materialsReady) ? ' open' : '') + '>';
+      html += '        <summary><span>⚙️ Plus d’options (priorité, intervenant, dates, notes)</span><span>▾</span></summary>';
+      html += '        <div class="form-grid form-grid-2">';
+      html += '          <div class="field"><label>Priorité</label><select name="priority">';
+      [['low', 'Basse'], ['normal', 'Normale'], ['high', 'Haute'], ['urgent', 'Urgente']].forEach(([k, lbl]) => {
+        html += '<option value="' + k + '"' + (draft.priority === k ? ' selected' : '') + '>' + lbl + '</option>';
+      });
+      html += '          </select></div>';
+      html += '          <div class="field"><label>Intervenant</label><select name="assignee">';
+      ['Moi', 'Aide / Famille', 'Artisan'].forEach(w => { html += '<option value="' + w + '"' + (draft.assignee === w ? ' selected' : '') + '>' + w + '</option>'; });
+      html += '          </select></div>';
+      html += '          <div class="field"><label>Nom artisan / aide</label><input type="text" name="assigneeName" value="' + escapeHtml(draft.assigneeName) + '" placeholder="Optionnel"></div>';
+      html += '          <div class="field"><label>Coût estimé (€)</label><input type="number" name="estimatedCost" min="0" step="10" value="' + escapeHtml(draft.estimatedCost) + '"></div>';
+      html += '          <div class="field"><label>Date prévue</label><input type="date" name="dueDate" value="' + escapeHtml(draft.dueDate) + '"></div>';
+      html += '          <div class="field"><label>Date réalisée</label><input type="date" name="completedDate" value="' + escapeHtml(draft.completedDate) + '"></div>';
+      html += '          <div class="field" style="grid-column:1/-1"><label class="checkbox-row"><input type="checkbox" name="materialsReady"' + (draft.materialsReady ? ' checked' : '') + '><span>Matériel / fournitures disponibles sur place</span></label></div>';
+      html += '          <div class="field" style="grid-column:1/-1"><label>Description & notes techniques</label><textarea name="description" placeholder="Références peinture, dimensions...">' + escapeHtml(draft.description) + '</textarea></div>';
+      html += '        </div>';
+      html += '      </details>';
+      html += '    </form>';
+
+      // Sous-tâches
+      html += '    <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+      html += '      <div style="font-weight:700;font-size:13px;margin-bottom:8px">☑️ Sous-tâches (' + (draft.subtasks || []).filter(s => s.done).length + '/' + (draft.subtasks || []).length + ')</div>';
+      html += '      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">';
+      (draft.subtasks || []).forEach(sub => {
+        html += '      <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--ui-alt)"><input type="checkbox" style="width:20px;height:20px;min-height:20px"' + (sub.done ? ' checked' : '') + ' data-action="draft-toggle-sub" data-id="' + escapeHtml(sub.id) + '"><span style="flex:1;font-size:13px;' + (sub.done ? 'text-decoration:line-through;color:var(--ui-muted)' : '') + '">' + escapeHtml(sub.text) + '</span><button type="button" class="btn btn-sm btn-ghost" data-action="draft-del-sub" data-id="' + escapeHtml(sub.id) + '">✕</button></div>';
+      });
+      html += '      </div>';
+      html += '      <div style="display:flex;gap:8px"><input type="text" id="new-subtask-input" placeholder="Ajouter une étape..."><button type="button" class="btn btn-sm" data-action="draft-add-sub">+ Étape</button></div>';
+      html += '    </div>';
+
+      // Temps passé (avec pilules 1 tap)
+      html += '    <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+      html += '      <div style="font-weight:700;font-size:13px;margin-bottom:8px">⏱️ Temps enregistré (' + escapeHtml(formatMinutes(getTaskMinutes(draft))) + ')</div>';
+      (draft.timeLogs || []).forEach(log => {
+        html += '      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--ui-alt);margin-bottom:6px;font-size:13px"><div><strong>' + escapeHtml(formatMinutes(log.minutes)) + '</strong> · ' + escapeHtml(formatDateFR(log.date)) + ' · ' + escapeHtml(log.who) + (log.note ? ' — ' + escapeHtml(log.note) : '') + '</div><button type="button" class="btn btn-sm btn-ghost" data-action="draft-del-log" data-id="' + escapeHtml(log.id) + '">✕</button></div>';
+      });
+      html += '      <div class="pills-wrap" style="margin:6px 0 8px">';
+      [[15, '15m'], [30, '30m'], [60, '1h'], [120, '2h'], [240, '4h']].forEach(([mins, lbl]) => {
+        html += '<button type="button" class="pill-btn" data-action="draft-preset-time" data-mins="' + mins + '">+' + lbl + '</button>';
+      });
+      html += '      </div>';
+      html += '      <div class="form-grid form-grid-2">';
+      html += '        <input type="date" id="draft-log-date" value="' + TODAY() + '">';
+      html += '        <div style="display:flex;gap:6px"><input type="number" id="draft-log-h" min="0" placeholder="Heures"><input type="number" id="draft-log-m" min="0" max="59" placeholder="Min"></div>';
+      html += '        <input type="text" id="draft-log-note" placeholder="Note session..." style="grid-column:1/-1">';
+      html += '        <button type="button" class="btn btn-sm" style="grid-column:1/-1" data-action="draft-add-log">+ Ajouter cette session de temps</button>';
+      html += '      </div>';
+      html += '    </div>';
+
+      // Achats enregistrés sur la tâche
+      if ((draft.expenses || []).length) {
+        html += '  <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+        html += '    <div style="font-weight:700;font-size:13px;margin-bottom:8px">🧾 Achats liés (' + draft.expenses.length + ')</div>';
+        draft.expenses.forEach(exp => {
+          html += '  <div style="display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;background:var(--ui-alt);margin-bottom:6px;font-size:13px"><span>' + escapeHtml(formatDateFR(exp.date)) + ' · ' + escapeHtml(exp.label || 'Achat') + '</span><strong>' + escapeHtml(formatEuro(exp.amount)) + '</strong></div>';
+        });
+        html += '  </div>';
+      }
+
+      // Photos
+      html += '    <div style="border-top:1px solid var(--ui-border);padding-top:12px">';
+      html += '      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-weight:700;font-size:13px">📷 Photos (' + (draft.photos || []).length + ')</span><label class="btn btn-sm" style="cursor:pointer">+ Photo<input type="file" accept="image/*" style="display:none" data-action="draft-add-photo"></label></div>';
+      if ((draft.photos || []).length) {
+        html += '    <div class="photo-grid">';
+        draft.photos.forEach(ph => {
+          html += '    <div class="photo-thumb"><img src="' + escapeHtml(ph.dataUrl) + '" alt="' + escapeHtml(ph.name) + '" data-action="view-photo" data-src="' + escapeHtml(ph.dataUrl) + '" data-title="' + escapeHtml(ph.name) + '"><button type="button" class="photo-del-btn" data-action="draft-del-photo" data-id="' + escapeHtml(ph.id) + '">✕</button></div>';
+        });
+        html += '    </div>';
+      }
+      html += '    </div>';
+
+      html += '  </div>';
+      html += '  <div class="modal-foot">';
+      if (isEdit) html += '<button type="button" class="btn btn-danger" style="margin-right:auto" data-action="delete-task" data-id="' + escapeHtml(draft.id) + '">Supprimer</button>';
+      html += '    <button type="button" class="btn" data-action="close-modal">Annuler</button>';
+      html += '    <button type="submit" form="task-modal-form" class="btn btn-primary">Enregistrer</button>';
+      html += '  </div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderQuickTimeModal(m) {
+      const targetId = m.taskId || (state.tasks[0] ? state.tasks[0].id : '');
+      const dateVal = m.date || TODAY();
+      const hoursVal = m.hours !== undefined ? m.hours : 1;
+      const minsVal = m.minutes !== undefined ? m.minutes : 0;
+
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">⏱️ Enregistrer du temps</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+      if (!state.tasks.length) {
+        html += '<div style="color:var(--ui-muted)">Créez d’abord une tâche avant d’enregistrer du temps.</div>';
+      } else {
+        html += '  <form id="quick-time-form" class="form-grid form-grid-2" data-action="save-quick-time">';
+        html += '    <div class="field" style="grid-column:1/-1"><label>Tâche concernée</label><select name="taskId">';
+        state.tasks.forEach(t => {
+          const r = getRoomById(t.roomId);
+          html += '<option value="' + escapeHtml(t.id) + '"' + (t.id === targetId ? ' selected' : '') + '>' + escapeHtml((r ? r.name + ' — ' : '') + t.title) + '</option>';
+        });
+        html += '    </select></div>';
+        html += '    <div class="field" style="grid-column:1/-1"><label>Durée rapide en 1 tap</label><div class="pills-wrap">';
+        [[15, '15m'], [30, '30m'], [60, '1h'], [120, '2h'], [240, '4h']].forEach(([mins, lbl]) => {
+          const isAct = (hoursVal * 60 + minsVal) === mins;
+          html += '<button type="button" class="pill-btn' + (isAct ? ' active' : '') + '" data-action="preset-time" data-mins="' + mins + '">' + lbl + '</button>';
+        });
+        html += '    </div></div>';
+        html += '    <div class="field"><label>Heures</label><input type="number" id="qt-hours" name="hours" min="0" value="' + escapeHtml(hoursVal) + '"></div>';
+        html += '    <div class="field"><label>Minutes</label><input type="number" id="qt-minutes" name="minutes" min="0" max="59" value="' + escapeHtml(minsVal) + '"></div>';
+        html += '    <div class="field" style="grid-column:1/-1"><label>Quand ?</label><div class="pills-wrap" style="margin-bottom:6px"><button type="button" class="pill-btn' + (dateVal === TODAY() ? ' active' : '') + '" data-action="preset-date" data-date="' + TODAY() + '">Aujourd’hui</button><button type="button" class="pill-btn' + (dateVal === YESTERDAY() ? ' active' : '') + '" data-action="preset-date" data-date="' + YESTERDAY() + '">Hier</button></div><input type="date" id="qt-date" name="date" value="' + escapeHtml(dateVal) + '" required></div>';
+        html += '    <div class="field"><label>Intervenant</label><select name="who"><option value="Moi">Moi</option><option value="Aide / Famille">Aide / Famille</option><option value="Artisan">Artisan</option></select></div>';
+        html += '    <div class="field"><label>Note</label><input type="text" name="note" placeholder="Ce qui a été fait..."></div>';
+        html += '  </form>';
+      }
+      html += '  </div>';
+      html += '  <div class="modal-foot"><button type="button" class="btn" data-action="close-modal">Annuler</button>' + (state.tasks.length ? '<button type="submit" form="quick-time-form" class="btn btn-primary">Ajouter la session</button>' : '') + '</div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderStopTimerModal(m) {
+      const task = state.tasks.find(t => t.id === m.taskId);
+      const room = task ? getRoomById(task.roomId) : null;
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">⏹️ Fin de session chrono</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+      html += '    <div style="padding:10px 12px;border-radius:10px;background:var(--ui-alt)"><strong>' + escapeHtml(task ? task.title : 'Tâche') + '</strong>' + (room ? ' <span style="color:var(--ui-muted)">· ' + escapeHtml(room.name) + '</span>' : '') + '<div style="font-size:12px;color:var(--ui-muted);margin-top:2px">Durée mesurée : ' + escapeHtml(m.elapsedClock) + '</div></div>';
+      html += '    <form id="stop-timer-form" class="form-grid form-grid-2" data-action="confirm-stop-timer">';
+      html += '      <div class="field"><label>Heures à enregistrer</label><input type="number" name="hours" min="0" value="' + escapeHtml(m.hours) + '"></div>';
+      html += '      <div class="field"><label>Minutes à enregistrer</label><input type="number" name="minutes" min="0" max="59" value="' + escapeHtml(m.minutes) + '"></div>';
+      html += '      <div class="field" style="grid-column:1/-1"><label>Note rapide</label><input type="text" name="note" value="' + escapeHtml(m.note) + '"></div>';
+      html += '      <div class="field" style="grid-column:1/-1"><label class="checkbox-row"><input type="checkbox" name="markDone"' + (m.markDone ? ' checked' : '') + '><span>✅ Marquer cette tâche comme <strong>Faite</strong></span></label></div>';
+      html += '    </form>';
+      html += '  </div>';
+      html += '  <div class="modal-foot">';
+      html += '    <button type="button" class="btn btn-danger" style="margin-right:auto" data-action="stop-timer-cancel">Jeter le chrono</button>';
+      html += '    <button type="button" class="btn" data-action="close-modal">Continuer chrono</button>';
+      html += '    <button type="submit" form="stop-timer-form" class="btn btn-primary">Enregistrer</button>';
+      html += '  </div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderExpenseModal(m) {
+      const targetId = m.taskId || (state.tasks[0] ? state.tasks[0].id : '');
+      const dateVal = m.date || TODAY();
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">💶 + Achat / Ticket</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+      if (!state.tasks.length) {
+        html += '<div style="color:var(--ui-muted)">Créez d’abord une tâche pour y rattacher un achat.</div>';
+      } else {
+        html += '  <form id="expense-form" class="form-grid form-grid-2" data-action="save-expense-form">';
+        html += '    <div class="field" style="grid-column:1/-1"><label>Tâche concernée</label><select name="taskId">';
+        state.tasks.forEach(t => {
+          const r = getRoomById(t.roomId);
+          html += '<option value="' + escapeHtml(t.id) + '"' + (t.id === targetId ? ' selected' : '') + '>' + escapeHtml((r ? r.name + ' — ' : '') + t.title) + '</option>';
+        });
+        html += '    </select></div>';
+        html += '    <div class="field"><label>Montant (€) *</label><input type="number" name="amount" min="0.5" step="0.5" placeholder="Ex. 42" required></div>';
+        html += '    <div class="field"><label>Date</label><input type="date" name="date" value="' + escapeHtml(dateVal) + '"></div>';
+        html += '    <div class="field" style="grid-column:1/-1"><label>Magasin / Libellé</label><input type="text" name="label" placeholder="Ex. Leroy Merlin — colle et joints"></div>';
+        html += '    <div class="field" style="grid-column:1/-1"><label>Photo du ticket (optionnel)</label><label class="btn" style="cursor:pointer">📷 Prendre / choisir photo du ticket<input type="file" accept="image/*" style="display:none" data-action="expense-photo"></label>';
+        if (m.photoDataUrl) {
+          html += '  <img src="' + escapeHtml(m.photoDataUrl) + '" alt="Ticket" style="max-height:140px;object-fit:contain;border-radius:10px;border:1px solid var(--ui-border);margin-top:6px">';
+        }
+        html += '    </div>';
+        html += '  </form>';
+      }
+      html += '  </div>';
+      html += '  <div class="modal-foot"><button type="button" class="btn" data-action="close-modal">Annuler</button>' + (state.tasks.length ? '<button type="submit" form="expense-form" class="btn btn-primary">Ajouter la dépense</button>' : '') + '</div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderPackModal() {
+      const targetRoom = ui.selectedRoomId !== 'all' ? getRoomById(ui.selectedRoomId) : (state.rooms[0] || null);
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">⚡ Ajouter un pack de tâches type</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body">';
+      if (!targetRoom) {
+        html += '<div style="color:var(--ui-muted)">Créez d’abord une pièce.</div>';
+      } else {
+        html += '  <div class="field"><label>Pièce cible</label><select id="pack-room-select">';
+        state.rooms.forEach(r => { html += '<option value="' + escapeHtml(r.id) + '"' + (r.id === targetRoom.id ? ' selected' : '') + '>' + escapeHtml(r.icon || '') + ' ' + escapeHtml(r.name) + '</option>'; });
+        html += '  </select></div>';
+        html += '  <div style="display:flex;flex-direction:column;gap:8px">';
+        TASK_PACKS.forEach(pk => {
+          html += '<button type="button" class="card" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px" data-action="apply-pack" data-id="' + escapeHtml(pk.id) + '">';
+          html += '  <div style="font-weight:700;font-size:14px">' + escapeHtml(pk.title) + ' <span class="badge">' + pk.items.length + ' tâches</span></div>';
+          html += '  <div style="font-size:12px;color:var(--ui-muted)">' + escapeHtml(pk.desc) + '</div>';
+          html += '</button>';
+        });
+        html += '  </div>';
+      }
+      html += '  </div>';
+      html += '  <div class="modal-foot"><button type="button" class="btn" data-action="close-modal">Fermer</button></div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderConflictModal(m) {
+      return (
+        '<div class="modal-sheet" role="dialog" aria-modal="true">' +
+          '<div class="modal-head"><h2 class="modal-title">⚠️ Conflit de synchronisation</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<p style="margin:0;font-size:14px">Des modifications ont été faites à la fois sur cet appareil et dans le cloud (' + escapeHtml(formatDateTimeFR(m.remoteUpdated)) + ').</p>' +
+            '<button type="button" class="btn btn-primary" data-action="resolve-conflict-local">⬆️ Garder cet appareil (écraser le cloud)</button>' +
+            '<button type="button" class="btn" data-action="resolve-conflict-remote">⬇️ Charger la version cloud (remplacer cet appareil)</button>' +
+          '</div>' +
+          '<div class="modal-foot"><button type="button" class="btn" data-action="close-modal">Plus tard</button></div>' +
+        '</div>'
+      );
+    }
+
+    function renderRoomModal(room) {
+      const isEdit = Boolean(room && room.id);
+      const r = room || { id: '', name: '', floor: 'RDC', area: '', icon: '🏠', notes: '' };
+      const icons = ['🏠', '🛋️', '🍳', '🛁', '🛏️', '🚪', '🪜', '🌿', '🚗', '📦', '🖥️', '🧒'];
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">' + (isEdit ? 'Modifier la pièce' : 'Nouvelle pièce') + '</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body"><form id="room-modal-form" class="form-grid form-grid-2" data-action="save-room-form">';
+      html += '    <input type="hidden" name="id" value="' + escapeHtml(r.id) + '">';
+      html += '    <div class="field" style="grid-column:1/-1"><label>Nom de la pièce *</label><input type="text" name="name" value="' + escapeHtml(r.name) + '" required placeholder="Ex. Chambre 2, Bureau..."></div>';
+      html += '    <div class="field"><label>Niveau / Étage</label><input type="text" name="floor" value="' + escapeHtml(r.floor) + '"></div>';
+      html += '    <div class="field"><label>Surface (m²)</label><input type="number" name="area" min="0" step="0.5" value="' + escapeHtml(r.area) + '"></div>';
+      html += '    <div class="field" style="grid-column:1/-1"><label>Icône</label><select name="icon">' + icons.map(ic => '<option value="' + ic + '"' + (r.icon === ic ? ' selected' : '') + '>' + ic + '</option>').join('') + '</select></div>';
+      html += '    <div class="field" style="grid-column:1/-1"><label>Notes</label><textarea name="notes">' + escapeHtml(r.notes) + '</textarea></div>';
+      html += '  </form></div>';
+      html += '  <div class="modal-foot">' + (isEdit && state.rooms.length > 1 ? '<button type="button" class="btn btn-danger" style="margin-right:auto" data-action="delete-room" data-id="' + escapeHtml(r.id) + '">Supprimer</button>' : '') + '<button type="button" class="btn" data-action="close-modal">Annuler</button><button type="submit" form="room-modal-form" class="btn btn-primary">Enregistrer</button></div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderPosteModal(poste) {
+      const isEdit = Boolean(poste && poste.id);
+      const p = poste || { id: '', name: '', color: '#C85A32', icon: '🛠️' };
+      const icons = ['🔨', '🧱', '🪜', '⚡', '🚿', '🚪', '🪵', '🎨', '🛁', '✨', '🏡', '🛠️', '🪟', '🔥'];
+      let html = '<div class="modal-sheet" role="dialog" aria-modal="true">';
+      html += '  <div class="modal-head"><h2 class="modal-title">' + (isEdit ? 'Modifier le poste' : 'Nouveau poste de travaux') + '</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>';
+      html += '  <div class="modal-body"><form id="poste-modal-form" class="form-grid form-grid-2" data-action="save-poste-form">';
+      html += '    <input type="hidden" name="id" value="' + escapeHtml(p.id) + '">';
+      html += '    <div class="field" style="grid-column:1/-1"><label>Nom du poste *</label><input type="text" name="name" value="' + escapeHtml(p.name) + '" required></div>';
+      html += '    <div class="field"><label>Couleur</label><input type="color" name="color" value="' + escapeHtml(p.color) + '" style="padding:4px"></div>';
+      html += '    <div class="field"><label>Icône</label><select name="icon">' + icons.map(ic => '<option value="' + ic + '"' + (p.icon === ic ? ' selected' : '') + '>' + ic + '</option>').join('') + '</select></div>';
+      html += '  </form></div>';
+      html += '  <div class="modal-foot">' + (isEdit && state.postes.length > 1 ? '<button type="button" class="btn btn-danger" style="margin-right:auto" data-action="delete-poste" data-id="' + escapeHtml(p.id) + '">Supprimer</button>' : '') + '<button type="button" class="btn" data-action="close-modal">Annuler</button><button type="submit" form="poste-modal-form" class="btn btn-primary">Enregistrer</button></div>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderBlankModal() {
+      return (
+        '<div class="modal-sheet" role="dialog" aria-modal="true">' +
+          '<div class="modal-head"><h2 class="modal-title">Démarrer votre propre chantier</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<p style="margin:0;font-size:14px">Choisissez comment initialiser votre chantier vierge :</p>' +
+            '<button type="button" class="btn btn-primary" data-action="confirm-blank" data-keep="1">Garder les pièces & postes (vider les tâches)</button>' +
+            '<button type="button" class="btn" data-action="confirm-blank" data-keep="0">Tout remettre à zéro (1 pièce vierge + 11 postes)</button>' +
+          '</div>' +
+          '<div class="modal-foot"><button type="button" class="btn" data-action="close-modal">Annuler</button></div>' +
+        '</div>'
+      );
+    }
+
+    function renderPhotoLightbox(src, title) {
+      return (
+        '<div class="modal-sheet" role="dialog" aria-modal="true">' +
+          '<div class="modal-head"><h2 class="modal-title">' + escapeHtml(title || 'Photo') + '</h2><button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body" style="align-items:center"><img src="' + escapeHtml(src) + '" alt="' + escapeHtml(title || 'Photo') + '" style="max-width:100%;max-height:70dvh;border-radius:10px"></div>' +
+        '</div>'
+      );
+    }
+
+    /* ------------------------------------------------------------
+       EXPORTS, SHARE iOS & PRINT REPORT
+       ------------------------------------------------------------ */
+    function downloadBlob(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function shareJsonBackup() {
+      const filename = 'suivi-travaux-' + TODAY() + '.json';
+      const content = JSON.stringify(state, null, 2);
+      try {
+        const file = new File([content], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Sauvegarde Suivi de Travaux', files: [file] });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      downloadBlob(filename, content, 'application/json');
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function csvCell(val) {
+      return '"' + String(val === null || val === undefined ? '' : val).replace(/"/g, '""') + '"';
+    }
+
+    function exportTasksCSV() {
+      const headers = ['Pièce', 'Poste', 'Tâche', 'Statut', 'Priorité', 'Intervenant', 'Temps passé (min)', 'Temps estimé (h)', 'Coût réel (€)', 'Coût estimé (€)', 'Date réalisée', 'Description'];
+      const rows = [headers.map(csvCell).join(';')];
+      state.tasks.forEach(t => {
+        const r = getRoomById(t.roomId);
+        const p = getPosteById(t.posteId);
+        rows.push([
+          r ? r.name : '', p ? p.name : '', t.title, getStatusMeta(t.status).label,
+          getPriorityMeta(t.priority).label, t.assigneeName || t.assignee,
+          getTaskMinutes(t), t.estimatedHours || 0, t.actualCost || 0, t.estimatedCost || 0,
+          t.completedDate || '', t.description || ''
+        ].map(csvCell).join(';'));
+      });
+      downloadBlob('suivi-travaux-taches-' + TODAY() + '.csv', '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+      showToast('Export CSV des tâches prêt');
+    }
+
+    function exportLogsCSV() {
+      const headers = ['Date', 'Pièce', 'Poste', 'Tâche', 'Intervenant', 'Durée (min)', 'Note'];
+      const rows = [headers.map(csvCell).join(';')];
+      state.tasks.forEach(t => {
+        const r = getRoomById(t.roomId);
+        const p = getPosteById(t.posteId);
+        (t.timeLogs || []).forEach(log => {
+          rows.push([log.date, r ? r.name : '', p ? p.name : '', t.title, log.who || t.assignee, log.minutes, log.note || ''].map(csvCell).join(';'));
+        });
+      });
+      downloadBlob('suivi-travaux-temps-' + TODAY() + '.csv', '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+      showToast('Export CSV des temps prêt');
+    }
+
+    function printReport() {
+      const root = document.getElementById('print-root');
+      if (!root) return;
+      const s = computeStats(state.tasks);
+      let html = '<div class="print-section"><h1 style="margin:0 0 4px">' + escapeHtml(state.project.name) + '</h1><div>' + escapeHtml(state.project.address || '') + ' · Rapport du ' + escapeHtml(formatDateFR(TODAY())) + '</div><p><strong>Avancement :</strong> ' + s.pct + '% (' + s.done + '/' + s.total + ' tâches) · <strong>Temps total :</strong> ' + escapeHtml(formatMinutes(s.spentMin)) + ' · <strong>Coût réel :</strong> ' + escapeHtml(formatEuro(s.actCost)) + ' / Estimé ' + escapeHtml(formatEuro(s.estCost)) + '</p></div>';
+      html += '<div class="print-section"><h2>Résumé par pièce</h2><table class="print-table"><thead><tr><th>Pièce</th><th>Niveau</th><th>Avancement</th><th>Temps passé</th><th>Coût réel</th></tr></thead><tbody>';
+      state.rooms.forEach(r => {
+        const rs = computeStats(state.tasks.filter(t => t.roomId === r.id));
+        html += '<tr><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.floor || '') + '</td><td>' + rs.done + '/' + rs.total + ' (' + rs.pct + '%)</td><td>' + escapeHtml(formatMinutes(rs.spentMin)) + '</td><td>' + escapeHtml(formatEuro(rs.actCost)) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      html += '<div class="print-section"><h2>Résumé par poste</h2><table class="print-table"><thead><tr><th>Poste</th><th>Avancement</th><th>Temps passé</th><th>Coût réel</th></tr></thead><tbody>';
+      state.postes.forEach(p => {
+        const pt = state.tasks.filter(t => t.posteId === p.id);
+        if (!pt.length) return;
+        const ps = computeStats(pt);
+        html += '<tr><td>' + escapeHtml(p.name) + '</td><td>' + ps.done + '/' + ps.total + ' (' + ps.pct + '%)</td><td>' + escapeHtml(formatMinutes(ps.spentMin)) + '</td><td>' + escapeHtml(formatEuro(ps.actCost)) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      html += '<div class="print-section"><h2>Détail des tâches</h2><table class="print-table"><thead><tr><th>Pièce</th><th>Poste</th><th>Tâche</th><th>Statut</th><th>Temps</th><th>Coût</th></tr></thead><tbody>';
+      state.tasks.forEach(t => {
+        const r = getRoomById(t.roomId);
+        const p = getPosteById(t.posteId);
+        html += '<tr><td>' + escapeHtml(r ? r.name : '—') + '</td><td>' + escapeHtml(p ? p.name : '—') + '</td><td>' + escapeHtml(t.title) + '</td><td>' + escapeHtml(getStatusMeta(t.status).label) + '</td><td>' + escapeHtml(formatMinutes(getTaskMinutes(t))) + '</td><td>' + escapeHtml(formatEuro(t.actualCost)) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      root.innerHTML = html;
+      window.print();
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 720;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ------------------------------------------------------------
+       EVENT DELEGATION
+       ------------------------------------------------------------ */
+    function openTaskModalFor(taskObj) {
+      if (taskObj) {
+        ui.modal = { type: 'task', task: JSON.parse(JSON.stringify(taskObj)) };
+        ui.modal.task._isEdit = true;
+      } else {
+        const defaultRoomId = ui.selectedRoomId !== 'all' ? ui.selectedRoomId : (ui.lastRoomId && getRoomById(ui.lastRoomId) ? ui.lastRoomId : (state.rooms[0] ? state.rooms[0].id : ''));
+        const defaultPosteId = ui.lastPosteId && getPosteById(ui.lastPosteId) ? ui.lastPosteId : (state.postes[0] ? state.postes[0].id : '');
+        ui.modal = {
+          type: 'task',
+          task: {
+            _isEdit: false, id: uid('t'), roomId: defaultRoomId, posteId: defaultPosteId,
+            title: '', description: '', status: 'todo', priority: 'normal', assignee: 'Moi', assigneeName: '',
+            materialsReady: true, estimatedHours: 2, estimatedCost: 0, actualCost: 0,
+            dueDate: '', startedDate: '', completedDate: '', createdAt: new Date().toISOString(),
+            subtasks: [], timeLogs: [], expenses: [], photos: []
+          }
+        };
+      }
+      renderModal();
+    }
+
+    function syncTaskFormToDraft() {
+      const form = document.getElementById('task-modal-form');
+      if (!form || !ui.modal || ui.modal.type !== 'task') return;
+      const d = ui.modal.task;
+      d.title = form.title.value;
+      d.roomId = form.roomId.value;
+      d.posteId = form.posteId.value;
+      d.status = form.status.value;
+      d.priority = form.priority.value;
+      d.assignee = form.assignee.value;
+      d.assigneeName = form.assigneeName.value;
+      d.estimatedHours = num(form.estimatedHours.value, 0);
+      d.estimatedCost = num(form.estimatedCost.value, 0);
+      d.actualCost = num(form.actualCost.value, 0);
+      d.dueDate = form.dueDate.value;
+      d.completedDate = form.completedDate.value;
+      d.materialsReady = form.materialsReady.checked;
+      d.description = form.description.value;
+    }
+
+    document.addEventListener('click', function (e) {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.getAttribute('data-action');
+      const id = el.getAttribute('data-id');
+
+      switch (action) {
+        case 'nav':
+          ui.tab = el.getAttribute('data-tab');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          render();
+          break;
+
+        case 'sync-pill':
+          if (!syncCfg.enabled) {
+            ui.tab = 'settings';
+            render();
+            const card = document.getElementById('sync-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth' });
+          } else if (syncCfg.status === 'conflict' && pendingRemoteState) {
+            ui.modal = { type: 'conflict', remoteUpdated: pendingRemoteState.updatedAt || '' };
+            renderModal();
+          } else if (syncCfg.status === 'error') {
+            ui.tab = 'settings';
+            render();
+          } else {
+            syncNow();
+          }
+          break;
+
+        case 'goto-room':
+          ui.selectedRoomId = id || 'all';
+          ui.tab = 'rooms';
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          render();
+          break;
+
+        case 'select-room':
+          ui.selectedRoomId = id || 'all';
+          if (ui.selectedRoomId !== 'all') ui.lastRoomId = ui.selectedRoomId;
+          render();
+          break;
+
+        case 'set-room-view':
+          ui.roomViewMode = el.getAttribute('data-mode') || 'list';
+          render();
+          break;
+
+        case 'toggle-filters':
+          ui.filtersOpen = !ui.filtersOpen;
+          render();
+          break;
+
+        case 'reset-filters':
+          ui.search = ''; ui.filterPoste = 'all'; ui.filterStatus = 'all'; ui.filterPriority = 'all'; ui.filterAssignee = 'all';
+          render();
+          break;
+
+        case 'cycle-theme':
+          state.userTheme = state.userTheme === 'auto' ? 'light' : (state.userTheme === 'light' ? 'dark' : 'auto');
+          saveState();
+          render();
+          showToast('Thème : ' + themeLabel());
+          break;
+
+        case 'dismiss-demo':
+          state.demoBannerDismissed = true;
+          saveState();
+          render();
+          break;
+
+        case 'open-blank-modal':
+          ui.modal = { type: 'blank' };
+          renderModal();
+          break;
+
+        case 'confirm-blank':
+          state = createBlankState(el.getAttribute('data-keep') === '1');
+          ui.selectedRoomId = 'all';
+          ui.modal = null;
+          saveState();
+          render();
+          showToast('Chantier vierge initialisé');
+          break;
+
+        case 'reload-demo':
+          if (confirm('Recharger les données d’exemple ? Vos modifications actuelles seront remplacées.')) {
+            const tTheme = state.userTheme;
+            state = createDemoState();
+            state.userTheme = tTheme;
+            ui.selectedRoomId = 'all';
+            saveState();
+            render();
+            showToast('Données d’exemple rechargées');
+          }
+          break;
+
+        case 'open-task-modal':
+          openTaskModalFor(null);
+          break;
+
+        case 'edit-task': {
+          const t = state.tasks.find(x => x.id === id);
+          if (t) openTaskModalFor(t);
+          break;
+        }
+
+        case 'cycle-status': {
+          const t = state.tasks.find(x => x.id === id);
+          if (!t) break;
+          const order = ['todo', 'doing', 'waiting', 'done'];
+          const next = order[(order.indexOf(t.status) + 1) % order.length];
+          t.status = next;
+          if (next === 'doing' && !t.startedDate) t.startedDate = TODAY();
+          if (next === 'done' && !t.completedDate) t.completedDate = TODAY();
+          if (next !== 'done') t.completedDate = '';
+          saveState();
+          render();
+          showToast('Statut : ' + getStatusMeta(next).label);
+          break;
+        }
+
+        case 'toggle-task-done': {
+          const t = state.tasks.find(x => x.id === id);
+          if (!t) break;
+          if (t.status === 'done') { t.status = 'todo'; t.completedDate = ''; }
+          else { t.status = 'done'; if (!t.completedDate) t.completedDate = TODAY(); }
+          saveState();
+          render();
+          break;
+        }
+
+        case 'quick-time': {
+          const t = state.tasks.find(x => x.id === id);
+          const mins = num(el.getAttribute('data-mins'), 30);
+          if (!t) break;
+          t.timeLogs.push({ id: uid('log'), date: TODAY(), minutes: mins, who: t.assignee || 'Moi', note: 'Ajout rapide' });
+          if (t.status === 'todo') { t.status = 'doing'; if (!t.startedDate) t.startedDate = TODAY(); }
+          saveState();
+          render();
+          showToast('+' + formatMinutes(mins) + ' ajouté');
+          break;
+        }
+
+        case 'toggle-timer':
+          startTimer(id);
+          break;
+
+        case 'stop-timer-save':
+          openStopTimerModal();
+          break;
+
+        case 'stop-timer-cancel':
+          ui.modal = null;
+          cancelTimer();
+          break;
+
+        case 'open-time-modal':
+          ui.modal = { type: 'time', taskId: id || '', date: TODAY(), hours: 1, minutes: 0 };
+          renderModal();
+          break;
+
+        case 'preset-time': {
+          const mins = num(el.getAttribute('data-mins'), 30);
+          if (ui.modal && ui.modal.type === 'time') {
+            ui.modal.hours = Math.floor(mins / 60);
+            ui.modal.minutes = mins % 60;
+            renderModal();
+          }
+          break;
+        }
+
+        case 'preset-date':
+          if (ui.modal && ui.modal.type === 'time') {
+            ui.modal.date = el.getAttribute('data-date') || TODAY();
+            renderModal();
+          }
+          break;
+
+        case 'open-expense-modal':
+          ui.modal = { type: 'expense', taskId: id || '', date: TODAY(), photoDataUrl: '' };
+          renderModal();
+          break;
+
+        case 'open-pack-modal':
+          ui.modal = { type: 'pack' };
+          renderModal();
+          break;
+
+        case 'apply-pack': {
+          const pk = TASK_PACKS.find(x => x.id === id);
+          const sel = document.getElementById('pack-room-select');
+          const roomId = sel ? sel.value : (state.rooms[0] ? state.rooms[0].id : '');
+          if (!pk || !roomId) break;
+          pk.items.forEach(item => {
+            const pExists = getPosteById(item.posteId);
+            state.tasks.push({
+              id: uid('t'),
+              roomId,
+              posteId: pExists ? pExists.id : (state.postes[0] ? state.postes[0].id : ''),
+              title: item.title,
+              description: '',
+              status: 'todo',
+              priority: 'normal',
+              assignee: 'Moi',
+              assigneeName: '',
+              materialsReady: true,
+              estimatedHours: item.hours,
+              estimatedCost: 0,
+              actualCost: 0,
+              dueDate: '',
+              startedDate: '',
+              completedDate: '',
+              createdAt: new Date().toISOString(),
+              subtasks: [],
+              timeLogs: [],
+              expenses: [],
+              photos: []
+            });
+          });
+          ui.selectedRoomId = roomId;
+          ui.modal = null;
+          saveState();
+          render();
+          showToast(pk.items.length + ' tâches ajoutées');
+          break;
+        }
+
+        case 'open-room-modal':
+          ui.modal = { type: 'room', room: id ? getRoomById(id) : null };
+          renderModal();
+          break;
+
+        case 'open-poste-modal':
+          ui.modal = { type: 'poste', poste: id ? getPosteById(id) : null };
+          renderModal();
+          break;
+
+        case 'toggle-poste-expand':
+          ui.selectedPosteExpandId = ui.selectedPosteExpandId === id ? null : id;
+          render();
+          break;
+
+        case 'close-modal':
+          ui.modal = null;
+          renderModal();
+          break;
+
+        case 'close-modal-backdrop':
+          if (e.target.classList.contains('modal-backdrop')) { ui.modal = null; renderModal(); }
+          break;
+
+        case 'delete-task':
+          if (confirm('Supprimer définitivement cette tâche ?')) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            if (state.activeTimer && state.activeTimer.taskId === id) state.activeTimer = null;
+            ui.modal = null;
+            saveState();
+            render();
+            showToast('Tâche supprimée');
+          }
+          break;
+
+        case 'delete-room': {
+          if (state.rooms.length <= 1) break;
+          const fallback = state.rooms.find(r => r.id !== id);
+          const count = state.tasks.filter(t => t.roomId === id).length;
+          if (confirm(count ? ('Déplacer ' + count + ' tâche(s) vers "' + fallback.name + '" et supprimer la pièce ?') : 'Supprimer cette pièce ?')) {
+            state.tasks.forEach(t => { if (t.roomId === id) t.roomId = fallback.id; });
+            state.rooms = state.rooms.filter(r => r.id !== id);
+            if (ui.selectedRoomId === id) ui.selectedRoomId = 'all';
+            ui.modal = null;
+            saveState();
+            render();
+            showToast('Pièce supprimée');
+          }
+          break;
+        }
+
+        case 'delete-poste': {
+          if (state.postes.length <= 1) break;
+          const fallbackP = state.postes.find(p => p.id !== id);
+          const countP = state.tasks.filter(t => t.posteId === id).length;
+          if (confirm(countP ? ('Réaffecter ' + countP + ' tâche(s) vers "' + fallbackP.name + '" ?') : 'Supprimer ce poste ?')) {
+            state.tasks.forEach(t => { if (t.posteId === id) t.posteId = fallbackP.id; });
+            state.postes = state.postes.filter(p => p.id !== id);
+            ui.modal = null;
+            saveState();
+            render();
+            showToast('Poste supprimé');
+          }
+          break;
+        }
+
+        case 'delete-log': {
+          const task = state.tasks.find(t => t.id === el.getAttribute('data-task-id'));
+          if (task && confirm('Supprimer cette session de temps ?')) {
+            task.timeLogs = task.timeLogs.filter(l => l.id !== id);
+            saveState();
+            render();
+            showToast('Session supprimée');
+          }
+          break;
+        }
+
+        case 'draft-add-sub': {
+          syncTaskFormToDraft();
+          const inp = document.getElementById('new-subtask-input');
+          const txt = inp ? inp.value.trim() : '';
+          if (txt && ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.subtasks.push({ id: uid('s'), text: txt, done: false });
+            renderModal();
+          }
+          break;
+        }
+
+        case 'draft-del-sub':
+          syncTaskFormToDraft();
+          if (ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.subtasks = ui.modal.task.subtasks.filter(s => s.id !== id);
+            renderModal();
+          }
+          break;
+
+        case 'draft-preset-time': {
+          syncTaskFormToDraft();
+          const mins = num(el.getAttribute('data-mins'), 30);
+          if (ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.timeLogs.push({ id: uid('log'), date: TODAY(), minutes: mins, who: ui.modal.task.assignee || 'Moi', note: 'Ajout rapide' });
+            renderModal();
+          }
+          break;
+        }
+
+        case 'draft-add-log': {
+          syncTaskFormToDraft();
+          const dt = document.getElementById('draft-log-date').value || TODAY();
+          const h = num(document.getElementById('draft-log-h').value, 0);
+          const m = num(document.getElementById('draft-log-m').value, 0);
+          const note = document.getElementById('draft-log-note').value.trim();
+          const mins = Math.round(h * 60 + m);
+          if (mins > 0 && ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.timeLogs.push({ id: uid('log'), date: dt, minutes: mins, who: ui.modal.task.assignee || 'Moi', note });
+            renderModal();
+          } else showToast('Indiquez une durée > 0');
+          break;
+        }
+
+        case 'draft-del-log':
+          syncTaskFormToDraft();
+          if (ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.timeLogs = ui.modal.task.timeLogs.filter(l => l.id !== id);
+            renderModal();
+          }
+          break;
+
+        case 'draft-del-photo':
+          syncTaskFormToDraft();
+          if (ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.photos = ui.modal.task.photos.filter(p => p.id !== id);
+            renderModal();
+          }
+          break;
+
+        case 'view-photo':
+          ui.modal = { type: 'photo', src: el.getAttribute('data-src'), title: el.getAttribute('data-title') };
+          renderModal();
+          break;
+
+        /* Sync actions */
+        case 'copy-pair-link': {
+          const url = buildPairingUrl();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast('Lien d’appairage copié ! Ouvrez-le sur votre iPhone.')).catch(() => prompt('Copiez ce lien et ouvrez-le sur votre iPhone :', url));
+          } else {
+            prompt('Copiez ce lien et ouvrez-le sur votre iPhone :', url);
+          }
+          break;
+        }
+
+        case 'share-pair-link':
+          if (navigator.share) {
+            navigator.share({ title: 'Appairage Suivi Travaux', text: 'Ouvrez ce lien sur votre iPhone pour activer la synchro :', url: buildPairingUrl() }).catch(() => {});
+          }
+          break;
+
+        case 'sync-now':
+          syncNow();
+          break;
+
+        case 'force-pull':
+          if (confirm('Remplacer les données de cet appareil par la version du cloud ?')) {
+            pullFromGist(true);
+          }
+          break;
+
+        case 'force-push':
+          if (confirm('Écraser la version cloud par les données de cet appareil ?')) {
+            pushToGist(true).then(ok => { if (ok) showToast('Version envoyée vers le cloud'); });
+          }
+          break;
+
+        case 'disconnect-sync':
+          if (confirm('Déconnecter la synchro cloud sur cet appareil ? (Vos données locales sont conservées)')) {
+            syncCfg = { token: '', gistId: '', enabled: false, lastSyncAt: '', lastSyncedUpdatedAt: '', dirty: false, status: 'idle', lastError: '' };
+            saveSyncCfg();
+            render();
+            showToast('Synchro déconnectée');
+          }
+          break;
+
+        case 'resolve-conflict-local':
+          ui.modal = null;
+          pendingRemoteState = null;
+          pushToGist(true).then(ok => { if (ok) { render(); showToast('Version locale conservée et envoyée'); } });
+          break;
+
+        case 'resolve-conflict-remote':
+          if (pendingRemoteState) {
+            state = pendingRemoteState;
+            pendingRemoteState = null;
+            syncCfg.dirty = false;
+            syncCfg.status = 'ok';
+            syncCfg.lastSyncAt = new Date().toISOString();
+            syncCfg.lastSyncedUpdatedAt = state.updatedAt;
+            saveState({ skipSync: true });
+            saveSyncCfg();
+            ui.modal = null;
+            render();
+            showToast('Version cloud chargée');
+          }
+          break;
+
+        /* Exports */
+        case 'share-json':
+          shareJsonBackup();
+          break;
+
+        case 'export-json':
+          downloadBlob('suivi-travaux-' + TODAY() + '.json', JSON.stringify(state, null, 2), 'application/json');
+          showToast('Sauvegarde JSON téléchargée');
+          break;
+
+        case 'export-csv-tasks':
+          exportTasksCSV();
+          break;
+
+        case 'export-csv-logs':
+          exportLogsCSV();
+          break;
+
+        case 'print-report':
+          printReport();
+          break;
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.getAttribute('data-action');
+      const id = el.getAttribute('data-id');
+
+      if (action === 'filter-change' || action === 'journal-filter') {
+        ui[el.getAttribute('data-key')] = el.value;
+        render();
+      } else if (action === 'change-status') {
+        const t = state.tasks.find(x => x.id === id);
+        if (t) {
+          t.status = el.value;
+          if (t.status === 'done' && !t.completedDate) t.completedDate = TODAY();
+          if (t.status !== 'done') t.completedDate = '';
+          saveState();
+          render();
+        }
+      } else if (action === 'draft-toggle-sub') {
+        syncTaskFormToDraft();
+        if (ui.modal && ui.modal.type === 'task') {
+          const sub = ui.modal.task.subtasks.find(s => s.id === id);
+          if (sub) sub.done = el.checked;
+          renderModal();
+        }
+      } else if (action === 'draft-add-photo') {
+        const file = el.files && el.files[0];
+        if (!file) return;
+        syncTaskFormToDraft();
+        compressImageFile(file, function (dataUrl) {
+          if (ui.modal && ui.modal.type === 'task') {
+            ui.modal.task.photos.push({ id: uid('ph'), name: file.name, date: TODAY(), dataUrl });
+            renderModal();
+          }
+        });
+      } else if (action === 'expense-photo') {
+        const file = el.files && el.files[0];
+        if (!file) return;
+        compressImageFile(file, function (dataUrl) {
+          if (ui.modal && ui.modal.type === 'expense') {
+            ui.modal.photoDataUrl = dataUrl;
+            renderModal();
+          }
+        });
+      } else if (action === 'import-json') {
+        const file = el.files && el.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.tasks)) {
+              alert('Fichier JSON invalide.');
+              return;
+            }
+            if (confirm('Remplacer les données actuelles par cette sauvegarde ?')) {
+              state = normalizeState(parsed);
+              saveState();
+              ui.selectedRoomId = 'all';
+              render();
+              showToast('Sauvegarde importée');
+            }
+          } catch (err) { alert('Impossible de lire ce fichier JSON.'); }
+        };
+        reader.readAsText(file);
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      const el = e.target;
+      if (el.getAttribute('data-action') === 'search-input') {
+        const pos = el.selectionStart;
+        const isDesktopTop = el.id === 'global-search-input';
+        ui.search = el.value;
+        render();
+        if (isDesktopTop) {
+          const next = document.getElementById('global-search-input');
+          if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
+        }
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      const form = e.target.closest('form[data-action]');
+      if (!form) return;
+      e.preventDefault();
+      const action = form.getAttribute('data-action');
+
+      if (action === 'quick-add-form') {
+        const title = form.title.value.trim();
+        if (!title) return;
+        const roomId = form.roomId.value || (state.rooms[0] ? state.rooms[0].id : '');
+        const posteId = form.posteId.value || (state.postes[0] ? state.postes[0].id : '');
+        ui.lastRoomId = roomId;
+        ui.lastPosteId = posteId;
+        state.tasks.unshift({
+          id: uid('t'), roomId, posteId, title, description: '', status: 'todo', priority: 'normal',
+          assignee: 'Moi', assigneeName: '', materialsReady: true, estimatedHours: num(form.estimatedHours.value, 0),
+          estimatedCost: 0, actualCost: 0, dueDate: '', startedDate: '', completedDate: '',
+          createdAt: new Date().toISOString(), subtasks: [], timeLogs: [], expenses: [], photos: []
+        });
+        saveState();
+        render();
+        showToast('Tâche ajoutée');
+      } else if (action === 'save-task-form') {
+        syncTaskFormToDraft();
+        const d = ui.modal.task;
+        if (!d.title.trim()) return;
+        ui.lastRoomId = d.roomId;
+        ui.lastPosteId = d.posteId;
+        if (d.status === 'done' && !d.completedDate) d.completedDate = TODAY();
+        if (d.status !== 'done') d.completedDate = '';
+        const cleanTask = Object.assign({}, d);
+        delete cleanTask._isEdit;
+        const idx = state.tasks.findIndex(x => x.id === cleanTask.id);
+        if (idx >= 0) state.tasks[idx] = cleanTask;
+        else state.tasks.unshift(cleanTask);
+        ui.modal = null;
+        saveState();
+        render();
+        showToast('Tâche enregistrée');
+      } else if (action === 'save-room-form') {
+        const id = form.id.value;
+        const name = form.name.value.trim();
+        if (!name) return;
+        const existing = id ? getRoomById(id) : null;
+        if (existing) {
+          existing.name = name; existing.floor = form.floor.value.trim(); existing.area = num(form.area.value, 0);
+          existing.icon = form.icon.value; existing.notes = form.notes.value.trim();
+        } else {
+          const newId = uid('r');
+          state.rooms.push({ id: newId, name, floor: form.floor.value.trim(), area: num(form.area.value, 0), icon: form.icon.value, notes: form.notes.value.trim(), order: state.rooms.length + 1 });
+          ui.selectedRoomId = newId;
+        }
+        ui.modal = null;
+        saveState();
+        render();
+        showToast('Pièce enregistrée');
+      } else if (action === 'save-poste-form') {
+        const id = form.id.value;
+        const name = form.name.value.trim();
+        if (!name) return;
+        const existing = id ? getPosteById(id) : null;
+        if (existing) {
+          existing.name = name; existing.color = form.color.value; existing.icon = form.icon.value;
+        } else {
+          state.postes.push({ id: uid('p'), name, color: form.color.value, icon: form.icon.value, order: state.postes.length + 1 });
+        }
+        ui.modal = null;
+        saveState();
+        render();
+        showToast('Poste enregistré');
+      } else if (action === 'save-quick-time') {
+        const task = state.tasks.find(t => t.id === form.taskId.value);
+        const mins = Math.round(num(form.hours.value, 0) * 60 + num(form.minutes.value, 0));
+        if (!task || mins <= 0) { showToast('Durée invalide'); return; }
+        task.timeLogs.push({ id: uid('log'), date: form.date.value || TODAY(), minutes: mins, who: form.who.value || 'Moi', note: form.note.value.trim() });
+        ui.modal = null;
+        saveState();
+        render();
+        showToast('Temps enregistré : ' + formatMinutes(mins));
+      } else if (action === 'confirm-stop-timer') {
+        const m = ui.modal;
+        const task = state.tasks.find(t => t.id === m.taskId);
+        const mins = Math.max(1, Math.round(num(form.hours.value, 0) * 60 + num(form.minutes.value, 0)));
+        const note = form.note.value.trim();
+        const markDone = form.markDone.checked;
+        state.activeTimer = null;
+        if (task) {
+          task.timeLogs.push({ id: uid('log'), date: TODAY(), minutes: mins, who: m.who || task.assignee || 'Moi', note });
+          if (markDone) { task.status = 'done'; if (!task.completedDate) task.completedDate = TODAY(); }
+        }
+        ui.modal = null;
+        saveState();
+        render();
+        showToast('Session enregistrée : ' + formatMinutes(mins));
+      } else if (action === 'save-expense-form') {
+        const task = state.tasks.find(t => t.id === form.taskId.value);
+        const amount = num(form.amount.value, 0);
+        if (!task || amount <= 0) { showToast('Montant invalide'); return; }
+        const dt = form.date.value || TODAY();
+        const label = form.label.value.trim() || 'Achat matériel';
+        task.actualCost = num(task.actualCost, 0) + amount;
+        task.expenses = task.expenses || [];
+        task.expenses.push({ id: uid('exp'), date: dt, amount, label });
+        if (ui.modal && ui.modal.photoDataUrl) {
+          task.photos.push({ id: uid('ph'), name: label, date: dt, dataUrl: ui.modal.photoDataUrl });
+        }
+        ui.modal = null;
+        saveState();
+        render();
+        showToast('+' + formatEuro(amount) + ' ajouté à la tâche');
+      } else if (action === 'save-project') {
+        state.project.name = form.name.value.trim() || 'Mon Chantier';
+        state.project.address = form.address.value.trim();
+        state.project.startDate = form.startDate.value;
+        state.project.budgetTarget = num(form.budgetTarget.value, 0);
+        state.project.notes = form.notes.value.trim();
+        saveState();
+        render();
+        showToast('Informations enregistrées');
+      } else if (action === 'activate-sync-form') {
+        activateSync(form.token.value, form.gistId.value);
+      }
+    });
+
+    /* ------------------------------------------------------------
+       BOOTSTRAP : HASH SYNC, AUTO-SYNC EVENTS & SERVICE WORKER
+       ------------------------------------------------------------ */
+    const pairedFromHash = initSyncFromHash();
+    window.addEventListener('themechange', render);
+    window.addEventListener('online', () => { syncNow(); });
+    window.addEventListener('focus', () => { syncNow(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncNow();
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+    if (pairedFromHash) {
+      pullFromGist(true).then(ok => {
+        if (ok) showToast('Appareil appairé et synchronisé !');
+      });
+    } else if (syncCfg.enabled) {
+      syncNow();
+    }
+  })();
+  </script>
+</body>
+</html>

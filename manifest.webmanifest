@@ -1,0 +1,31 @@
+{
+  "name": "Suivi de Travaux",
+  "short_name": "Travaux",
+  "description": "Suivi de chantier pièce par pièce, postes réalisés, temps passé et budget, avec synchronisation privée.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F5F2",
+  "theme_color": "#C85A32",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
